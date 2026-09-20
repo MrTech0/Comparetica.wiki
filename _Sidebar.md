@@ -8,7 +8,7 @@
 * [👥 03. Cartera de Clientes y LOPD](Menu-Clientes-LOPD)
 * [👔 04. Agentes Comerciales](Menu-Agentes)
 * [🏷️ 05. Catálogo de Tarifas](Menu-Tarifas)
-* *06. Historial de Comparativas*
+* [📑 06. Historial de Comparativas](Menu-Historial)
 * *07. Radar de Renovaciones*
 * *08. Configuración y Ajustes*
 * *09. Copias de Seguridad*

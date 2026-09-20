@@ -1,0 +1,151 @@
+# 📑 Menú: Historial de Comparativas e Informes PDF
+
+El módulo de **Historial** es el libro de registro central de todos los estudios energéticos elaborados en Comparetica. Gestiona el ciclo de vida completo de cada propuesta comercial: desde la emisión inicial del informe ejecutivo en PDF hasta la aceptación por parte del cliente, el trámite contractual con la comercializadora, el control de scoring financiero y la liquidación contable de las comisiones.
+
+---
+
+## 1. 🎯 Visión Funcional (Guía del Asesor)
+
+### ¿Qué valor aporta en la gestión comercial?
+1. **Trazabilidad Comercial Integral**: Cada vez que se pulsa *Guardar Comparativa* en el comparador, se genera un registro con marca temporal exacta, cliente, CUPS y snapshot inalterable de las cifras calculadas.
+2. **Cuadro de Mando Financiero (KPIs en Tiempo Real)**:
+   - **Total de Estudios**: Volumen global de estudios realizados.
+   - **Propuestas Aceptadas**: Tasa de éxito comercial.
+   - **Comisiones Pendientes**: Importe total pendiente de cobro de ofertas aceptadas por los clientes.
+   - **Comisiones Cobradas**: Importe acumulado ya liquidado en la cuenta de la agencia.
+3. **Control del Estado del Contrato y Scoring**: Permite registrar el avance de la tramitación con la comercializadora (*En trámite*, *Firmado y Activado* o *Rechazado por Scoring*). Si una comercializadora deniega la contratación por solvencia crediticia, Comparetica permite relanzar el estudio al instante con las demás opciones del mercado sin volver a teclear la factura.
+4. **Protección Legal Mercantil**: Las comparativas que han sido marcadas como *Aceptadas* quedan protegidas contra borrados accidentales en cumplimiento de la obligación de retención de 6 años del Código de Comercio español.
+
+---
+
+### Componentes de la Interfaz
+
+```
++-----------------------------------------------------------------------------------------------+
+|  Historial de Comparativas                                                                    |
+|  [KPI: 124 Estudios]  [KPI: 82 Aceptadas]  [KPI: 3.450,00 € Pendientes]  [KPI: 14.820,00 € Cobradas] |
++-----------------------------------------------------------------------------------------------+
+|  [🔍 Buscar cliente o CUPS...]    [Estado Propuesta: Todos ▼]    [Estado Cobro: Todos ▼]      |
++-----------------------------------------------------------------------------------------------+
+| Fecha    | Cliente          | CUPS       | Tipo | Ahorro Anual | Propuesta | Contrato  | Comisión | Acciones |
++-----------------------------------------------------------------------------------------------+
+| 20/09/26 | Talleres Vega SL | ES0021...  | 2.0TD| 640,50 €/año | [🟢 Aceptada] | [✅ Firmado] | 120,00 € | [👁️][📄][🗑️] |
+| 19/09/26 | Café Central     | ES0021...  | 3.0TD| 1.890,20 €/año| [🟡 Pendiente]| [En trámite] | 350,00 € | [👁️][📄][🗑️] |
+| 18/09/26 | Panadería Carmen | ES0021...  | LUZ  | 420,00 €/año | [🟢 Aceptada] | [🚫 Scoring]| 90,00 €  | [🔄][👁️][📄] |
++-----------------------------------------------------------------------------------------------+
+```
+
+---
+
+### Flujo de Estados y Ciclo de Vida
+
+#### 1. Estado de la Propuesta Comercial
+- 🟡 **Pendiente de aceptación**: Estado por defecto al guardar un estudio.
+- 🟢 **Aceptada**: El cliente da el visto bueno a la oferta.
+- 🔴 **Rechazada**: El cliente descarta la propuesta.
+- ⏱️ **Ventana de gracia de 60 segundos**: Cuando se cambia el estado a *Aceptada* o *Rechazada*, el usuario dispone de 1 minuto para rectificar un clic accidental. Pasados 60 segundos, el selector se bloquea permanentemente para salvaguardar la integridad de las estadísticas contables.
+
+#### 2. Estado del Contrato con la Comercializadora
+- **Pendiente**: En espera de enviar documentación.
+- **En trámite**: Documentación enviada a la comercializadora, pendiente de validación.
+- ✅ **Firmado y Activado**: Contrato validado por la distribuidora y en suministro activo.
+  - Al marcar este estado, la aplicación ofrece opcionalmente **dar de alta el contrato en el Radar de Renovaciones** para programar la alerta de vencimiento al cabo de 1 año.
+- 🚫 **Rechazado por Scoring**: La comercializadora ha rechazado la operación por riesgo financiero o impagos previos.
+  - En la fila aparece el botón de acción rápida **Relanzar Comparativa (`🔄`)**, que carga de nuevo los datos de consumo del cliente en el Comparador para cotizar con otra compañía de scoring más flexible.
+
+#### 3. Estado de Liquidación de Comisiones
+- 🟡 **Pendiente**: Comisión devengada pendiente de pago por la comercializadora.
+- ✅ **Cobrado**: Al hacer clic, se abre el diálogo de cobro para registrar la fecha exacta de cobro e importe liquidado.
+
+---
+
+### Generación y Previsualización de Informes PDF
+
+Comparetica genera informes ejecutivos profesionales con diseño optimizado para presentación al cliente:
+
+1. **Previsualización en Pantalla (`👁️`)**:
+   - Renderiza el PDF directamente en un visor modal integrado dentro de la aplicación.
+   - No crea archivos temporales en el disco duro (filosofía *Zero-Plaintext*).
+2. **Exportación Formal en PDF (`📄`)**:
+   - Utiliza el diálogo nativo de Tauri (`save_pdf`) para permitir al asesor guardar el informe en la ubicación deseada de su equipo.
+3. **Contenido del Informe PDF**:
+   - Cabecera corporativa con el **logotipo y datos fiscales de la consultora**.
+   - Datos del cliente, CUPS y dirección de suministro.
+   - Cuadro comparativo: **Gasto Actual vs Gasto Propuesto**.
+   - Desglose pormenorizado de términos de potencia, energía, excedentes e impuestos.
+   - Gráfico visual del porcentaje de ahorro económico anual estimado.
+   - Cláusulas de validez de la oferta y pie de página profesional.
+
+---
+
+## 2. ⚙️ Arquitectura Interna y Funcionamiento Técnico (Bajo el Capó)
+
+El subsistema de historial e informes reside en:
+- **Controlador de Vista**: `src/js/views/history.js`
+- **Motor de Renderizado PDF**: `src/js/pdf.js`
+- **Capa de Datos**: Funciones `getComparativas`, `updateComparativaEstado`, `updateComparativaContrato`, `updateComparativaCobro` en `src/js/db.js`
+- **Eventos de la App**: `APP_EVENTS.COMPARISON_SAVED` en `src/js/events.js`
+
+### Estructura de la Tabla SQLite `comparativas`
+
+```sql
+CREATE TABLE IF NOT EXISTS comparativas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_nombre TEXT NOT NULL,
+    cliente_cups TEXT,
+    tipo_energia TEXT NOT NULL,
+    datos_cliente TEXT NOT NULL,          -- Snapshot inmutable en formato JSON
+    tarifa_luz_id INTEGER REFERENCES tarifas_luz(id),
+    ahorro_luz_anual REAL DEFAULT 0,
+    tarifa_gas_id INTEGER REFERENCES tarifas_gas(id),
+    ahorro_gas_anual REAL DEFAULT 0,
+    comision_total REAL DEFAULT 0,
+    estado TEXT DEFAULT 'Pendiente de aceptación',
+    estado_cambiado_en TIMESTAMP,
+    estado_contrato TEXT DEFAULT 'Pendiente',
+    estado_cobro TEXT DEFAULT 'Pendiente',
+    fecha_cobro DATE,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+---
+
+### Diagrama de Estados de la Comparativa
+
+```mermaid
+stateDiagram-v2
+    [*] --> PendienteAceptacion: Guardar Estudio
+    
+    PendienteAceptacion --> Aceptada: Cliente acepta oferta
+    PendienteAceptacion --> Rechazada: Cliente rechaza oferta
+    
+    state Aceptada {
+        [*] --> EnTramite
+        EnTramite --> FirmadoActivado: Validación OK
+        EnTramite --> RechazadoScoring: Scoring denegado
+        
+        RechazadoScoring --> Relanzar: Relanzar con otra comercializadora
+        FirmadoActivado --> RadarRenovaciones: Programar Vencimiento (1 año)
+    }
+
+    state Cobro {
+        PendienteCobro --> ComisionCobrada: Registrar Fecha e Importe
+    }
+```
+
+---
+
+### Generación en Memoria y Descarga Segura con `jsPDF`
+
+1. **Maquetación Vectorial**: `generatePDFReport(comparisonData)` en `src/js/pdf.js` dibuja tablas, fuentes tipográficas y elementos gráficos vectoriales mediante `jsPDF`.
+2. **Bypass de Almacenamiento en Disco**:
+   - Para previsualización: Se invoca `doc.output('blob')` y se convierte a un `URL.createObjectURL` que se inyecta en un `<iframe>` dentro de `#pdf-preview-modal`. Al cerrar el modal, el blob se revoca con `URL.revokeObjectURL()`.
+   - Para guardado definitivo: Se invoca `doc.output('arraybuffer')`, se transforma a `Uint8Array` y se transfiere al backend de Rust mediante Tauri IPC:
+     ```javascript
+     await invoke('save_pdf', { 
+       pdfData: Array.from(new Uint8Array(arrayBuffer)), 
+       defaultFilename: `Estudio_${clienteNombre}_${fecha}.pdf` 
+     });
+     ```
+   - El diálogo nativo del sistema operativo gestiona la escritura física únicamente si el usuario confirma la ruta.
