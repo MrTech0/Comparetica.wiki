@@ -62,6 +62,13 @@ En la barra de navegación lateral, el botón **Renovaciones** incluye un distin
    - Representación visual de cada contrato en su día exacto de vencimiento mediante chips coloreados según el nivel de urgencia.
    - Navegación entre meses anteriores y posteriores para anticipar la carga de renovaciones a medio plazo.
 
+3. **Alta Manual y Edición de Renovaciones (`+ Nueva Renovación`)**:
+   - **Buscador de Cliente Existente**: Permite vincular el contrato a un cliente de la cartera.
+   - **Autocompletado desde Puntos de Suministro**: Al seleccionar al cliente, el sistema recupera sus puntos de suministro dados de alta y autorrellena el CUPS y el tipo de suministro (**Luz** o **Gas**).
+   - **Exclusividad de Suministro**: Los contratos se registran de forma individual para **Luz** o **Gas** (asociados a su CUPS respectivo).
+   - **Validación Oficial de CUPS**: Se normaliza el formato y se verifica la validez según el estándar regulatorio español.
+   - **Sugerencias Filtradas de Tarifas**: La búsqueda reactiva de la tarifa actual filtra únicamente las opciones compatibles con el tipo de suministro seleccionado.
+
 ---
 
 ### Exclusión de Clientes Bloqueados o Inactivos

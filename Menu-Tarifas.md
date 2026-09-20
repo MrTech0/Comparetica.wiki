@@ -8,7 +8,7 @@ El módulo de **Gestión de Tarifas** es el centro de mantenimiento donde el con
 
 ### ¿Qué valor aporta en la consultoría energética?
 1. **Independencia Multimarca**: Comparetica no está atada a ninguna comercializadora en particular. La agencia puede dar de alta libremente cualquier comercializadora del mercado español (Iberdrola, Endesa, Naturgy, TotalEnergies, Repsol, Octopus Energy, Plenitude, Gesternova, etc.) y cargar sus ofertas vigentes.
-2. **Precisión de hasta 6 Decimales**: Las comercializadoras suelen publicar ofertas con 6 o 7 decimales (ej. `0.114250 €/kWh`). Comparetica preserva y calcula con toda esa precisión para evitar redondeos erróneos.
+2. **Alta Precisión (Hasta 10 Decimales)**: Las comercializadoras suelen publicar ofertas con 6, 7 o más decimales (ej. `0.114250 €/kWh`). Comparetica soporta y calcula con una precisión de hasta 10 decimales en potencias y energías para evitar cualquier discrepancia o redondeo erróneo.
 3. **Control de Vigencia y Promociones**: Cada tarifa puede configurarse con un rango de fechas de validez mediante un selector de calendario integrado, evitando que se ofrezcan tarifas ya descatalogadas o caducadas.
 4. **Matriz Avanzada de Comisiones**: Soporta tanto comisiones fijas por contrato como esquemas complejos por **tramos de consumo anual (kWh)** o **tramos de potencia contratada (kW)**.
 
@@ -43,7 +43,7 @@ Gestiona las ofertas eléctricas tanto de baja tensión doméstica como industri
    - **Tipo de Tarifa**: Selección entre **2.0TD** (2 potencias, 3 energías) o **3.0TD** (6 potencias, 6 energías).
    - **Notas**: Observaciones internas sobre la oferta o condiciones particulares.
 2. **Precios de Potencia (€/kW/día)**:
-   - Para mayor usabilidad y evitar errores, el formulario solicita los precios en **€/kW/día** (con precisión de hasta 7 decimales).
+   - Para mayor usabilidad y evitar errores, el formulario solicita los precios en **€/kW/día** (con soporte de hasta 10 decimales).
    - Al guardar, el controlador multiplica automáticamente por 365 para persistir el término anualizado (€/kW/año) en SQLite.
    - Para 2.0TD: Precios de P1 (Punta) y P2 (Valle).
    - Para 3.0TD: Precios de P1 a P6.

@@ -8,7 +8,7 @@ El **Comparador** es el motor analítico central de Comparetica. Permite al cons
 
 ### ¿Qué valor aporta en la operativa diaria?
 1. **Precisión Matemática Absoluta**: Modela con exactitud hasta el último concepto de la factura (potencias, energías, excedentes solares, alquiler de contador, impuestos especiales, bonos sociales y penalizaciones), evitando discrepancias entre la oferta presentada y la primera factura real que reciba el cliente.
-2. **Comparativa Multi-Suministro**: Soporta suministros de electricidad en baja tensión (**Tarifa 2.0TD** para hogares/pequeños negocios y **Tarifa 3.0TD** para pymes/industria), gas natural (**Tarifas RL.1 a RL.4**) y contratos combinados (**DUAL**).
+2. **Comparativa Multi-Suministro Específica por CUPS**: Modela suministros individuales de electricidad en baja tensión (**Tarifa 2.0TD** para hogares/pequeños negocios y **Tarifa 3.0TD** para pymes/industria) y gas natural (**Tarifas RL.1 a RL.4**), asociando cada cálculo estrictamente a la acometida física real del cliente.
 3. **Modo Privado para Presentaciones en Vivo**: El asesor puede sentarse junto al cliente o compartir pantalla con total tranquilidad: un interruptor global difumina visualmente todas las cifras de comisiones sin ocultar los ahorros del cliente.
 4. **Respaldo Legal RGPD**: Exige la confirmación explícita de consentimiento antes de ejecutar el estudio e impide procesar clientes inactivos o bloqueados por derecho de supresión LOPD.
 
@@ -23,6 +23,7 @@ El **Comparador** es el motor analítico central de Comparetica. Permite al cons
 #### Paso 1: Selección del Cliente y CUPS
 - **Buscador predictivo inteligente**: Permite teclear el nombre de la empresa, CIF/DNI, código CUPS o alias de suministro.
 - **Soporte multipunto**: Si un cliente dispone de varios suministros dados de alta (por ejemplo, oficina principal y almacén), el buscador despliega cada CUPS individualmente para que el asesor elija cuál va a comparar.
+- **Autoselección y Bloqueo Reactivo de Suministro**: Al seleccionar un cliente con su CUPS específico (o al escribir/pegar el CUPS directamente en el campo de búsqueda inversa), la aplicación autocompleta el campo **Tipo de Suministro** con el tipo real (**Luz** o **Gas**) y lo **bloquea en modo solo lectura** (con tooltip informativo y protección en el desplegable custom). Esto elimina cualquier riesgo de error humano al intentar cotizar gas con un CUPS eléctrico o viceversa.
 - **Casilla de consentimiento RGPD**: Checkbox de confirmación obligatoria:
   > *"Dispongo del consentimiento expreso del titular para el tratamiento de sus datos de suministro."*
 - **Validaciones de estado**:
@@ -51,8 +52,8 @@ El formulario se adapta dinámicamente según el **Tipo de Suministro** seleccio
 - Precios actuales: Término fijo (€/mes) y término variable (€/kWh).
 - Impuesto especial sobre hidrocarburos (0,00234 €/kWh) y alquiler de contador.
 
-##### D. Suministro DUAL (Luz + Gas)
-- Habilita ambos bloques en el mismo formulario para evaluar paquetes combinados con la misma comercializadora o alternativas independientes.
+##### D. Gestión de Clientes con Suministros Mixtos (Luz y Gas)
+- Dado que cada código CUPS identifica de forma unívoca una acometida a una red física concreta (eléctrica o gasista), las comparativas se ejecutan con rigor técnico para cada CUPS específico. Para clientes con ambos suministros, el asesor realiza dos estudios independientes de alta precisión (uno para el CUPS de luz y otro para el de gas).
 
 ---
 

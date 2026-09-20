@@ -43,9 +43,11 @@ Al hacer clic en **Nuevo Cliente** o al editar uno existente:
   - **Tipo de Cliente**: *Real* (con contrato firmado) o *Potencial* (en fase de propuesta).
 - **Datos de Contacto**: Teléfono principal, correo electrónico y dirección postal completa (calle, número, código postal, localidad y provincia).
 - **Asignación de Agente**: Asesor comercial interno responsable de la cuenta.
-- **Gestión de Suministros (Múltiples CUPS)**:
-  - Posibilidad de añadir múltiples filas de CUPS para el mismo cliente.
-  - Cada fila cuenta con: código CUPS (20-22 caracteres alfanuméricos), Alias/Ubicación (ej. *"Nave Almacén"*, *"Oficina Central"*) y Tipo de Energía (⚡ Luz, 🔥 Gas, ⚡🔥 Dual).
+- **Gestión de Suministros (Puntos de Suministro / CUPS)**:
+  - **Obligatoriedad del CUPS**: Para dar de alta a un nuevo cliente es obligatorio indicar al menos un punto de suministro con un código CUPS válido según el estándar oficial español (comienza por `ES` y consta de 20 o 22 caracteres alfanuméricos normalizados).
+  - **Exclusividad Física (Luz o Gas)**: Conforme a la regulación de la CNMC y la física de distribución de redes, cada fila de suministro representa una acometida individual y solo puede pertenecer a **⚡ Luz** o **🔥 Gas** (no existe un CUPS físico DUAL). Si un cliente tiene contratados ambos suministros, se registran dos puntos independientes: uno para su CUPS eléctrico y otro para su CUPS de gas.
+  - Cada fila cuenta con: código CUPS validado, Alias/Ubicación (ej. *"Nave Almacén"*, *"Oficina Central"*) y Tipo de Suministro (**⚡ Luz** o **🔥 Gas**).
+  - **Retrocompatibilidad**: Los clientes legacy dados de alta en versiones previas sin CUPS muestran un distintivo de advertencia `⚠️ Sin CUPS` en la tabla para que el asesor pueda completar su ficha.
 - **Notas Internas**: Anotaciones privadas sobre preferencias, horarios de atención o acuerdos comerciales especiales.
 
 ---
