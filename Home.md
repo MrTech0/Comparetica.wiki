@@ -20,7 +20,7 @@ Esta wiki está organizada con un **doble enfoque** en cada sección:
 | **02** | **[📊 Comparador de Facturas y Ofertas](Menu-Comparador)** | Motor de simulación de consumo anualizado, optimización de potencias y cálculo de comisiones. | ✅ Documentado |
 | **03** | **[👥 Cartera de Clientes y LOPD](Menu-Clientes-LOPD)** | Gestión de suministros (CUPS), estados de inactividad automática y bloqueo legal LOPD con certificado. | ✅ Documentado |
 | **04** | **[👔 Agentes Comerciales](Menu-Agentes)** | Administración de asesores, comisiones y asignación de cartera de clientes. | ✅ Documentado |
-| **05** | **Catálogo de Tarifas y Asistente CSV** | Mantenimiento de comercializadoras, tarifas de luz/gas e importación asistida. | ⏳ En elaboración |
+| **05** | **[🏷️ Catálogo de Tarifas y Comercializadoras](Menu-Tarifas)** | Mantenimiento de comercializadoras, tarifas de luz/gas y matrices de comisiones. | ✅ Documentado |
 | **06** | **Historial de Comparativas** | Archivo histórico, filtrado dinámico y exportación ejecutiva de informes en PDF. | ⏳ En elaboración |
 | **07** | **Radar de Renovaciones** | Panel de control de contratos próximos a vencer para retención proactiva. | ⏳ En elaboración |
 | **08** | **Configuración y Ajustes** | Personalización corporativa (logotipo, datos fiscales) y umbrales de alerta. | ⏳ En elaboración |
