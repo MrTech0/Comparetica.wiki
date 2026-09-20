@@ -18,14 +18,14 @@ Esta wiki está organizada con un **doble enfoque** en cada sección:
 | :---: | :--- | :--- | :---: |
 | **01** | **[⚡ Menú de Inicio (Precios del Día)](Menu-Inicio-Precios-del-Dia)** | Precios en tiempo real del PVPC y mercado mayorista (OMIE) vía API oficial de Red Eléctrica de España. | ✅ Documentado |
 | **02** | **[📊 Comparador de Facturas y Ofertas](Menu-Comparador)** | Motor de simulación de consumo anualizado, optimización de potencias y cálculo de comisiones. | ✅ Documentado |
-| **03** | **Asistente de Estudio (Wizard)** | Flujo guiado paso a paso para la confección y guardado de estudios comparativos. | ⏳ En elaboración |
-| **04** | **Historial de Comparativas** | Archivo histórico, filtrado dinámico y exportación ejecutiva de informes en PDF. | ⏳ En elaboración |
-| **05** | **Cartera de Clientes y LOPD** | Gestión de suministros (CUPS), estados de inactividad automática y bloqueo legal LOPD con certificado. | ⏳ En elaboración |
-| **06** | **Catálogo de Tarifas (CRUD)** | Mantenimiento y actualización de comercializadoras, tarifas de luz/gas e importación masiva CSV. | ⏳ En elaboración |
-| **07** | **Agentes Comerciales** | Administración de asesores, comisiones y asignación de cartera de clientes. | ⏳ En elaboración |
-| **08** | **Radar de Renovaciones** | Panel de control de contratos próximos a vencer para retención proactiva. | ⏳ En elaboración |
-| **09** | **Configuración y Ajustes** | Personalización corporativa (logotipo, datos fiscales) y umbrales de alerta. | ⏳ En elaboración |
-| **10** | **Copias de Seguridad (Backups)** | Exportación/importación segura y retención automática de backups cifrados. | ⏳ En elaboración |
+| **03** | **[👥 Cartera de Clientes y LOPD](Menu-Clientes-LOPD)** | Gestión de suministros (CUPS), estados de inactividad automática y bloqueo legal LOPD con certificado. | ✅ Documentado |
+| **04** | **Agentes Comerciales** | Administración de asesores, comisiones y asignación de cartera de clientes. | ⏳ En elaboración |
+| **05** | **Catálogo de Tarifas y Asistente CSV** | Mantenimiento de comercializadoras, tarifas de luz/gas e importación asistida. | ⏳ En elaboración |
+| **06** | **Historial de Comparativas** | Archivo histórico, filtrado dinámico y exportación ejecutiva de informes en PDF. | ⏳ En elaboración |
+| **07** | **Radar de Renovaciones** | Panel de control de contratos próximos a vencer para retención proactiva. | ⏳ En elaboración |
+| **08** | **Configuración y Ajustes** | Personalización corporativa (logotipo, datos fiscales) y umbrales de alerta. | ⏳ En elaboración |
+| **09** | **Copias de Seguridad Cifradas** | Exportación/importación segura y retención automática de backups cifrados. | ⏳ En elaboración |
+| **10** | **Asistente de Inicio Rápido (Wizard)** | Configuración guiada en dos pasos al iniciar la aplicación por primera vez. | ⏳ En elaboración |
 
 ---
 

@@ -5,14 +5,14 @@
 ### 🖥️ Módulos de la App
 * [⚡ 01. Menú de Inicio (Precios)](Menu-Inicio-Precios-del-Dia)
 * [📊 02. Comparador de Ofertas](Menu-Comparador)
-* *03. Asistente (Wizard)*
-* *04. Historial de Comparativas*
-* *05. Cartera de Clientes y LOPD*
-* *06. Catálogo de Tarifas*
-* *07. Agentes Comerciales*
-* *08. Radar de Renovaciones*
-* *09. Configuración y Ajustes*
-* *10. Copias de Seguridad*
+* [👥 03. Cartera de Clientes y LOPD](Menu-Clientes-LOPD)
+* *04. Agentes Comerciales*
+* *05. Catálogo de Tarifas*
+* *06. Historial de Comparativas*
+* *07. Radar de Renovaciones*
+* *08. Configuración y Ajustes*
+* *09. Copias de Seguridad*
+* *10. Asistente de Inicio (Wizard)*
 
 ---
 
