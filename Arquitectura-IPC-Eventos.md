@@ -12,24 +12,23 @@ En lugar de invocar directamente las APIs de Tauri en las vistas de la aplicaci�
 +───────────────────────────────────────────────────────────────────────────────+
 |                           Capa de Abstracción IPC                             |
 +───────────────────────────────────────────────────────────────────────────────+
-|    Vistas Frontend (clients.js, history.js, backup.js, settings.js...)       |
+|    Vistas Frontend (clients.js, history.js, backup.js, settings.js...)        |
 |                                     │                                         |
 |                                     ▼                                         |
 |                     invoke(cmd, args) / listen(event, handler)                |
 |                                     │                                         |
-|                    ┌────────────────┴────────────────┐                        |
-|                    ▼                                 ▼                        |
-|         [Tauri v2: core.invoke]           [Tauri v1: invoke]                  |
-|                    │                                 │                        |
-|                    └────────────────┬────────────────┘                        |
+|                                     ▼                                         |
+|                    [Tauri v2: window.__TAURI__.core.invoke]                   |
+|                                     │                                         |
 |                                     ▼                                         |
 |                 Backend Nativo en Rust (src-tauri/src/lib.rs)                 |
 +───────────────────────────────────────────────────────────────────────────────+
 ```
 
 ### Características Técnicas Clave
-1. **Compatibilidad Universal Dual**:
-   - Detecta si el runtime corresponde a **Tauri v2** (`window.__TAURI__.core.invoke`) o a **Tauri v1** (`window.__TAURI__.invoke`), ejecutando la llamada de forma transparente.
+1. **Arquitectura Nativa en Tauri v2**:
+   - Todo el proyecto (backend en Rust, plugins oficiales, esquemas y ciclo de compilación) opera sobre **Tauri v2**.
+   - En el frontend, las llamadas se dirigen canónicamente a la API moderna de v2 (`window.__TAURI__.core.invoke`), manteniendo únicamente en `ipc.js` una salvaguarda defensiva (`|| window.__TAURI__.invoke`) para compatibilidad con mocks y entornos de prueba.
 2. **Resiliencia en Entornos Headless**:
    - Si la función se ejecuta fuera del entorno Tauri (por ejemplo, durante la ejecución de las pruebas unitarias con `node --test`), `invoke` captura la llamada y rechaza con un error descriptivo controlado en lugar de lanzar excepciones no capturadas.
 3. **Escucha de Eventos Nativos del Sistema Operativo (`listen`)**:
