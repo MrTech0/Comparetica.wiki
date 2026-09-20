@@ -29,9 +29,16 @@ Esta wiki está organizada con un **doble enfoque** en cada sección:
 
 ---
 
-## 🛡️ Pilares Tecnológicos y de Seguridad
+## ⚙️ Arquitectura y Fundamentos Técnicos
 
-- **Zero-Plaintext Compliance**: Base de datos SQLite cifrada en reposo mediante ChaCha20-Poly1305 y derivación Argon2id (`vault.json`). Operaciones de descifrado y manipulación 100% en memoria (`rusqlite::serialize`/`deserialize`).
-- **Persistencia Atómica**: Escrituras resistentes a caídas mediante reemplazo atómico en disco (`fs::rename` con sincronización física de buffers).
-- **Frontend Moderno y Ligero**: Vanilla JavaScript (ES Modules) con sistema de diseño Material Design 3, sin dependencias pesadas ni frameworks superfluos.
-- **Licencia Abierta**: Proyecto publicado bajo la licencia [GNU AGPLv3](https://github.com/MrTech0/Comparetica/blob/main/LICENSE).
+Para profundizar en el diseño interno y las decisiones de ingeniería del software, consulta las guías especializadas de arquitectura:
+
+- **[🛡️ Seguridad Zero-Plaintext y Bóveda Cifrada](Arquitectura-Seguridad)**: Cifrado en reposo con ChaCha20-Poly1305, derivación Argon2id (`vault.json`), SQLite en memoria RAM (`rusqlite::serialize`/`deserialize`), persistencia atómica (`fs::rename` con `sync_all`) y clave de emergencia no ambigua.
+- **[🧮 Motor Matemático de Facturación](Arquitectura-Calculadora)**: Fórmulas exactas de facturación eléctrica 2.0TD y 3.0TD, compensación legal de excedentes fotovoltaicos (RD 244/2019), bono social, gas natural (tarifas RL) y proyección anualizada a 365 días.
+- **[🔌 Capa IPC, Bus de Eventos y DOM](Arquitectura-IPC-Eventos)**: Capa de abstracción Tauri IPC v1/v2, bus reactivo con catálogo inmutable `APP_EVENTS`, saneamiento del DOM sin monkey-patching y sistema unificado de notificaciones toast y modales M3.
+
+---
+
+## 📄 Licencia Abierta
+
+Este proyecto se distribuye bajo los términos de la licencia **[GNU Affero General Public License v3.0 (AGPL-3.0-or-later)](https://github.com/MrTech0/Comparetica/blob/main/LICENSE)**.

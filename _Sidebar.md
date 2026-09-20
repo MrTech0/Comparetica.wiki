@@ -17,9 +17,9 @@
 ---
 
 ### ⚙️ Arquitectura
-* *Seguridad Zero-Plaintext*
-* *Motor Matemático*
-* *Capa IPC y Eventos*
+* [🛡️ Seguridad Zero-Plaintext](Arquitectura-Seguridad)
+* [🧮 Motor Matemático](Arquitectura-Calculadora)
+* [🔌 Capa IPC y Eventos](Arquitectura-IPC-Eventos)
 
 ---
 
