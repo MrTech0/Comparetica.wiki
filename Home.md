@@ -24,7 +24,7 @@ Esta wiki está organizada con un **doble enfoque** en cada sección:
 | **06** | **[📑 Historial de Comparativas](Menu-Historial)** | Archivo histórico, trazabilidad de contratos, scoring y reportes ejecutivos en PDF. | ✅ Documentado |
 | **07** | **[📅 Radar de Renovaciones](Menu-Renovaciones)** | Panel de control de contratos próximos a vencer para retención proactiva. | ✅ Documentado |
 | **08** | **[⚙️ Configuración y Ajustes](Menu-Ajustes)** | Identidad corporativa, seguridad de la bóveda, importador CSV y umbrales de negocio. | ✅ Documentado |
-| **09** | **Copias de Seguridad Cifradas** | Exportación/importación segura y retención automática de backups cifrados. | ⏳ En elaboración |
+| **09** | **[💾 Copias de Seguridad Cifradas](Menu-Backups)** | Exportación/importación segura, respaldos automáticos y retención inteligente. | ✅ Documentado |
 | **10** | **Asistente de Inicio Rápido (Wizard)** | Configuración guiada en dos pasos al iniciar la aplicación por primera vez. | ⏳ En elaboración |
 
 ---
