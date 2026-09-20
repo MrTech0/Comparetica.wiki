@@ -22,7 +22,7 @@ Esta wiki está organizada con un **doble enfoque** en cada sección:
 | **04** | **[👔 Agentes Comerciales](Menu-Agentes)** | Administración de asesores, comisiones y asignación de cartera de clientes. | ✅ Documentado |
 | **05** | **[🏷️ Catálogo de Tarifas y Comercializadoras](Menu-Tarifas)** | Mantenimiento de comercializadoras, tarifas de luz/gas y matrices de comisiones. | ✅ Documentado |
 | **06** | **[📑 Historial de Comparativas](Menu-Historial)** | Archivo histórico, trazabilidad de contratos, scoring y reportes ejecutivos en PDF. | ✅ Documentado |
-| **07** | **Radar de Renovaciones** | Panel de control de contratos próximos a vencer para retención proactiva. | ⏳ En elaboración |
+| **07** | **[📅 Radar de Renovaciones](Menu-Renovaciones)** | Panel de control de contratos próximos a vencer para retención proactiva. | ✅ Documentado |
 | **08** | **Configuración y Ajustes** | Personalización corporativa (logotipo, datos fiscales) y umbrales de alerta. | ⏳ En elaboración |
 | **09** | **Copias de Seguridad Cifradas** | Exportación/importación segura y retención automática de backups cifrados. | ⏳ En elaboración |
 | **10** | **Asistente de Inicio Rápido (Wizard)** | Configuración guiada en dos pasos al iniciar la aplicación por primera vez. | ⏳ En elaboración |

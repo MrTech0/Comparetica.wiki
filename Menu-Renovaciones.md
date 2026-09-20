@@ -1,0 +1,133 @@
+# 📅 Menú: Radar de Renovaciones de Contratos
+
+El **Radar de Renovaciones** es la herramienta de retención y fidelización de cartera de Comparetica. Supervisa de forma automatizada las fechas de vencimiento de todos los contratos energéticos gestionados por la consultora, alertando al asesor con suficiente antelación antes de que se produzca una prórroga tácita con subidas de precio indeseadas por parte de la comercializadora.
+
+---
+
+## 1. 🎯 Visión Funcional (Guía del Asesor)
+
+### ¿Por qué es vital este radar en la consultoría energética?
+En el mercado energético español, los contratos de luz y gas suelen tener una **duración anual (12 meses)** con cláusula de prórroga automática. Al finalizar el año de vigencia:
+1. Las comercializadoras suelen aplicar **subidas automáticas de precios** o eliminar los descuentos promocionales del primer año.
+2. Si el asesor no contacta al cliente antes del plazo legal de preaviso (habitualmente entre 15 y 30 días antes del vencimiento), el cliente renueva a un precio superior o es captado por un comercial de la competencia.
+3. El Radar de Renovaciones convierte la retención en un proceso proactivo: avisa al consultor, muestra los días exactos que restan para el vencimiento y permite **lanzar una nueva comparativa con un solo clic** para presentar una propuesta de renovación o cambio de compañía.
+
+---
+
+### Componentes de la Interfaz
+
+```
++-----------------------------------------------------------------------------------------------+
+|  Radar de Renovaciones de Contratos                     [📋 Vista Lista]  [📅 Vista Calendario] |
+|  [KPI: 65 Total] [🔴 8 Críticos] [🟡 14 Próximos] [🔵 22 En Radar] [🟢 21 Renovados]           |
++-----------------------------------------------------------------------------------------------+
+|  [🔍 Buscar cliente, CIF o CUPS...]          [Filtrar por Vencimiento: Todos ▼]               |
++-----------------------------------------------------------------------------------------------+
+| Cliente          | Suministro   | Comercializadora Actual | Firma      | Vencimiento | Días  | Estado    | Acciones |
++-----------------------------------------------------------------------------------------------+
+| Panadería Carmen | ⚡ ES0021...  | TotalEnergies           | 15/10/2025 | 15/10/2026  | 25 d  | 🔴 Crítico | [⚡][✅] |
+| Taller Los Arcos | 🔥 ES0021...  | Naturgy                 | 01/11/2025 | 01/11/2026  | 42 d  | 🟡 Próximo | [⚡][✅] |
+| Hotel Avenida    | ⚡ ES0021...  | Iberdrola               | 20/12/2025 | 20/12/2026  | 91 d  | 🟢 Al día  | [⚡][✅] |
++-----------------------------------------------------------------------------------------------+
+```
+
+---
+
+### Indicadores de Alerta y Umbrales Temporales
+
+En la barra de navegación lateral, el botón **Renovaciones** incluye un distintivo numérico (*badge*) en color rojo que refleja en tiempo real cuántos contratos requieren atención urgente.
+
+| Nivel de Alerta | Días Restantes | Color | Acción Recomendada |
+| :---: | :---: | :---: | :--- |
+| 🔴 **Crítico** | $\le 30$ días | Rojo | Contacto inmediato con el cliente. Preparar nueva oferta para evitar prórroga tácita. |
+| 🟡 **Próximo** | $31$ a $60$ días | Amarillo | Momento óptimo para solicitar la última factura y cotizar en el mercado. |
+| 🔵 **En Radar** | $61$ a $90$ días | Azul | Seguimiento y previsión de volumen de trabajo para las próximas semanas. |
+| 🟢 **Renovado** | Ya tramitado | Verde | Contrato renovado con éxito por otra anualidad. |
+
+*(Nota: Los umbrales de 30, 60 y 90 días son totalmente personalizables desde el menú de Configuración y Ajustes).*
+
+---
+
+### Modos de Visualización
+
+1. **Vista Lista (Tabla Paginada)**:
+   - Ordenada de menor a mayor plazo de vencimiento (los contratos más urgentes aparecen siempre arriba).
+   - Buscador rápido por nombre de cliente, CIF o código CUPS.
+   - Paginación ágil de 25 contratos por página.
+   - **Acciones Rápidas por Fila**:
+     - ⚡ **Comparar**: Carga directamente los datos del cliente y su CUPS en el Comparador para cotizar nuevas tarifas.
+     - ✅ **Marcar como Renovado**: Actualiza el estado a renovado sin salir de la vista.
+2. **Vista Calendario Mensual**:
+   - Cuadrícula interactiva con los 30/31 días del mes seleccionado.
+   - Representación visual de cada contrato en su día exacto de vencimiento mediante chips coloreados según el nivel de urgencia.
+   - Navegación entre meses anteriores y posteriores para anticipar la carga de renovaciones a medio plazo.
+
+---
+
+### Exclusión de Clientes Bloqueados o Inactivos
+
+Para evitar llamadas comerciales inapropiadas y cumplir estrictamente la normativa LOPD/RGPD:
+- La consulta del Radar filtra de forma nativa: `WHERE (c.estado = 'activo' OR c.estado IS NULL)`.
+- Si un cliente ha ejercido su derecho de bloqueo LOPD o se encuentra inactivo, sus contratos **desaparecen automáticamente del radar**, garantizando que ningún asesor llame a un excliente bloqueado.
+
+---
+
+## 2. ⚙️ Arquitectura Interna y Funcionamiento Técnico (Bajo el Capó)
+
+El subsistema del radar está compuesto por:
+- **Controlador de Vista**: `src/js/views/renewals.js`
+- **Capa de Datos SQLite**: `src/js/db.js`
+- **Configuración Persistente**: Métodos `getRenewalThresholds` y `saveRenewalThresholds` en `ajustes`
+
+### Estructura de la Tabla SQLite `renovaciones`
+
+```sql
+CREATE TABLE IF NOT EXISTS renovaciones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id INTEGER NOT NULL REFERENCES clientes(id),
+    cups TEXT,
+    tipo_energia TEXT DEFAULT 'LUZ',
+    comercializadora_actual TEXT,
+    tarifa_actual TEXT,
+    fecha_firma DATE NOT NULL,
+    fecha_vencimiento DATE NOT NULL,
+    estado_renovacion TEXT DEFAULT 'Pendiente', -- 'Pendiente' | 'Renovado' | 'Cancelado'
+    notas TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+---
+
+### Flujo de Vida del Radar de Renovaciones
+
+```mermaid
+flowchart TD
+    A[Inicio App / Clic en Renovaciones] --> B[Cargar Umbrales desde tabla ajustes: critical, warning, radar]
+    B --> C[Consultar SQLite: renovaciones JOIN clientes activos]
+    C --> D[Calcular diffDays = fecha_vencimiento - hoy]
+    D --> E{¿diffDays <= thresholds.critical y no Renovado?}
+    E -- Sí --> F[Incrementar Contador Badge Barra Lateral]
+    E -- No --> G[Continuar evaluación]
+    F --> H[Actualizar KPIs de Cabecera]
+    G --> H
+    H --> I{¿Modo Vista?}
+    I -- Lista --> J[renderRenewalsTable: Pintar badges de color y acciones]
+    I -- Calendario --> K[renderRenewalsCalendar: Distribuir chips en cuadrícula 7x5]
+    
+    J --> L[Clic en ⚡ Comparar]
+    L --> M[launchRenewalComparison: Precargar datos en calculator_view.js]
+```
+
+---
+
+### Interconexión con el Comparador (`launchRenewalComparison`)
+
+Cuando el consultor pulsa el botón **⚡ Comparar** en una fila del radar:
+1. `launchRenewalComparison(renId)` obtiene los datos del contrato desde SQLite.
+2. Localiza el botón de navegación del comparador `#nav-calculator` y lo activa automáticamente.
+3. Precarga en el formulario del comparador:
+   - Nombre del cliente en `#calc-client-name`.
+   - Código CUPS en `#calc-client-cups`.
+   - Tipo de energía (LUZ o GAS).
+4. El asesor únicamente debe introducir los consumos del último recibo para obtener la mejor contraoferta disponible en el catálogo.
