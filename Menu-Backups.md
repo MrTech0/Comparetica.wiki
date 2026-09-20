@@ -8,7 +8,7 @@ El módulo de **Copia de Seguridad** garantiza la custodia, soberanía y recuper
 
 ### ¿Por qué es fundamental la política de copias en Comparetica?
 1. **Almacenamiento 100% Local y Soberano**: Comparetica no envía la cartera de clientes, tarifas ni comparativas a ningún servidor en la nube de terceros. Todo reside exclusivamente en el equipo del asesor.
-2. **Protección Criptográfica en Reposo**: Las copias generadas (archivos `.bak`) están fuertemente cifradas con la misma tecnología de la bóveda de la aplicación (**ChaCha20-Poly1305 + Argon2id**). Si un archivo `.bak` se pierde, se copia indebidamente o se guarda en un pendrive extraviado, nadie puede leer los datos personales sin la Contraseña Maestra.
+2. **Protección Criptográfica en Reposo**: Las copias generadas (archivos `.bak`) están fuertemente cifradas con la misma tecnología de la bóveda de la aplicación (**AES-256-GCM + Argon2id**). Si un archivo `.bak` se pierde, se copia indebidamente o se guarda en un pendrive extraviado, nadie puede leer los datos personales sin la Contraseña Maestra.
 3. **Automatización al Cerrar la Aplicación**: El asesor no necesita recordar hacer copias manualmente. Cada vez que se cierra Comparetica, el sistema genera de forma silenciosa un respaldo con la fecha y hora del día.
 4. **Política de Retención sin Desperdicio de Espacio**: Elimina automáticamente las copias antiguas que superen los días configurados (por defecto 7 días), evitando saturar el disco duro.
 
@@ -38,7 +38,7 @@ El módulo de **Copia de Seguridad** garantiza la custodia, soberanía y recuper
 
 #### 1. Exportación Manual (`📤 Crear Copia...`)
 - Abre el selector de archivos del sistema operativo para guardar un archivo con el formato:
-  `Comparetica_backup_YYYYMMDD_HHMMSS.bak`
+  `comparetica_backup_DD_MM_HH_MM_SS.bak`
 - **Uso habitual**: Antes de formatear el ordenador, al migrar de equipo portátil a sobremesa o para guardar un archivo en un almacenamiento externo seguro.
 
 #### 2. Restauración Manual (`📥 Restaurar Copia...`)
@@ -65,19 +65,20 @@ El subsistema de copias de seguridad reside en:
 
 ### Estructura del Archivo `.bak` (Contenedor Hermético)
 
-Un archivo `.bak` de Comparetica no es una base de datos SQLite en texto plano. Es un paquete empaquetado binario o estructurado que encapsula:
+Un archivo `.bak` de Comparetica no es una base de datos SQLite en texto plano. Es un paquete estructurado en formato JSON que encapsula:
 
 ```
 +───────────────────────────────────────────────────────────────+
 |               Archivo de Respaldo .bak Cifrado                |
 +───────────────────────────────────────────────────────────────+
-| 1. Metadatos de la Bóveda (vault):                           |
-|    - Salt criptográfico (Argon2id)                            |
-|    - Nonce de cifrado (ChaCha20-Poly1305)                     |
-|    - Tag de autenticación y verificación de clave             |
+| 1. Metadatos de la Bóveda ("vault"):                          |
+|    - Salt criptográfico (Argon2id, 16 bytes)                  |
+|    - MDK cifrada con Contraseña Maestra (AES-256-GCM)         |
+|    - MDK cifrada con Clave de Recuperación (AES-256-GCM)      |
 +───────────────────────────────────────────────────────────────+
-| 2. Base de Datos SQLite Cifrada en Reposo:                   |
-|    - Payload íntegro de comparetica.db.enc                     |
+| 2. Base de Datos SQLite Cifrada en Reposo ("db_enc"):         |
+|    - Payload íntegro codificado en Base64 de                  |
+|      comparetica.db.enc (cifrado con AES-256-GCM y Nonce 12B) |
 +───────────────────────────────────────────────────────────────+
 ```
 

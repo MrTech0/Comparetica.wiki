@@ -44,9 +44,9 @@ Asistente guiado en 3 pasos para volcar carteras completas de clientes procedent
 ---
 
 ### Pestaña 4: 🔒 Seguridad y Bóveda Criptográfica
-- **Cambio de Contraseña Maestra**: Permite renovar la contraseña que cifra la base de datos local.
-- **Re-encriptado del Almacén (*Vault*)**: Deriva una nueva clave criptográfica mediante **Argon2id** y cifra la base de datos en memoria mediante **ChaCha20-Poly1305**.
-- **Generación de Nueva Clave de Emergencia**: Emite automáticamente una nueva clave de recuperación de un solo uso con caracteres no ambiguos y permite descargar el resguardo en PDF.
+- **Cambio de Contraseña Maestra**: Permite renovar la contraseña que protege el acceso a la base de datos local.
+- **Re-encriptado de Claves en la Bóveda (*Vault*)**: Deriva una nueva clave criptográfica mediante **Argon2id** (64 MB de memoria, 3 rondas) y re-cifra la Master Data Key (MDK de 256 bits) mediante **AES-256-GCM** de forma instantánea en `vault.json`.
+- **Generación de Nueva Clave de Emergencia**: Emite automáticamente una nueva clave de recuperación de un solo uso (`RC-XXXX-XXXX-XXXX-XXXX`) con caracteres no ambiguos y permite descargar el resguardo en PDF.
 
 ---
 

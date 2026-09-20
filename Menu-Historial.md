@@ -94,18 +94,21 @@ CREATE TABLE IF NOT EXISTS comparativas (
     cliente_nombre TEXT NOT NULL,
     cliente_cups TEXT,
     tipo_energia TEXT NOT NULL,
-    datos_cliente TEXT NOT NULL,          -- Snapshot inmutable en formato JSON
-    tarifa_luz_id INTEGER REFERENCES tarifas_luz(id),
-    ahorro_luz_anual REAL DEFAULT 0,
-    tarifa_gas_id INTEGER REFERENCES tarifas_gas(id),
-    ahorro_gas_anual REAL DEFAULT 0,
-    comision_total REAL DEFAULT 0,
-    estado TEXT DEFAULT 'Pendiente de aceptación',
-    estado_cambiado_en TIMESTAMP,
-    estado_contrato TEXT DEFAULT 'Pendiente',
-    estado_cobro TEXT DEFAULT 'Pendiente',
-    fecha_cobro DATE,
-    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    datos_cliente_json TEXT NOT NULL,          -- Snapshot inmutable en formato JSON
+    comercializadora_luz_propuesta_id INTEGER,
+    tarifa_luz_propuesta_id INTEGER REFERENCES tarifas_luz(id) ON DELETE SET NULL,
+    ahorro_luz_anual REAL DEFAULT 0.0,
+    comercializadora_gas_propuesta_id INTEGER,
+    tarifa_gas_propuesta_id INTEGER REFERENCES tarifas_gas(id) ON DELETE SET NULL,
+    ahorro_gas_anual REAL DEFAULT 0.0,
+    comision_total REAL DEFAULT 0.0,
+    estado TEXT NOT NULL DEFAULT 'Pendiente de aceptación',
+    estado_cambiado_en TEXT,
+    estado_cobro TEXT NOT NULL DEFAULT 'Pendiente',
+    fecha_cobro TEXT,
+    estado_contrato TEXT NOT NULL DEFAULT 'Pendiente',
+    motivo_rechazo_scoring TEXT DEFAULT ''
 );
 ```
 
@@ -141,11 +144,12 @@ stateDiagram-v2
 1. **Maquetación Vectorial**: `generatePDFReport(comparisonData)` en `src/js/pdf.js` dibuja tablas, fuentes tipográficas y elementos gráficos vectoriales mediante `jsPDF`.
 2. **Bypass de Almacenamiento en Disco**:
    - Para previsualización: Se invoca `doc.output('blob')` y se convierte a un `URL.createObjectURL` que se inyecta en un `<iframe>` dentro de `#pdf-preview-modal`. Al cerrar el modal, el blob se revoca con `URL.revokeObjectURL()`.
-   - Para guardado definitivo: Se invoca `doc.output('arraybuffer')`, se transforma a `Uint8Array` y se transfiere al backend de Rust mediante Tauri IPC:
+   - Para guardado definitivo: Se invoca `doc.output('datauristring')`, se extrae el payload en base64 y se transfiere al comando de Tauri IPC:
      ```javascript
+     const pdfBase64 = doc.output('datauristring').split(',')[1];
      await invoke('save_pdf', { 
-       pdfData: Array.from(new Uint8Array(arrayBuffer)), 
-       defaultFilename: `Estudio_${clienteNombre}_${fecha}.pdf` 
+       filename: `comparativa_${safeClientName}.pdf`, 
+       base64Data: pdfBase64 
      });
      ```
-   - El diálogo nativo del sistema operativo gestiona la escritura física únicamente si el usuario confirma la ruta.
+   - El backend de Rust descifra los bytes del base64 y abre el diálogo nativo del explorador del sistema operativo (`rfd::FileDialog`), escribiendo físicamente el fichero únicamente si el usuario confirma la ruta elegida.

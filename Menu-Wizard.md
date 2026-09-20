@@ -65,7 +65,7 @@ sequenceDiagram
         Usuario->>Wizard: Confirma ruta -> Clic "Finalizar Configuración"
         Wizard->>DB: saveCompanyConfig(datos)
         Wizard->>DB: saveCompanyLogo(base64)
-        Wizard->>DB: setAjuste('first_run_completed', 'true')
+        Wizard->>Wizard: Guardar flag first_run_completed
         Wizard->>Wizard: Cerrar modal con fadeout
         Wizard->>Agents: ensureInitialAgentFlow() (Verificar agente comercial)
     else Ya configurado previamente

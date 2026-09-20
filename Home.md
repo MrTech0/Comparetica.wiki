@@ -33,9 +33,9 @@ Esta wiki está organizada con un **doble enfoque** en cada sección:
 
 Para profundizar en el diseño interno y las decisiones de ingeniería del software, consulta las guías especializadas de arquitectura:
 
-- **[🛡️ Seguridad Zero-Plaintext y Bóveda Cifrada](Arquitectura-Seguridad)**: Cifrado en reposo con ChaCha20-Poly1305, derivación Argon2id (`vault.json`), SQLite en memoria RAM (`rusqlite::serialize`/`deserialize`), persistencia atómica (`fs::rename` con `sync_all`) y clave de emergencia no ambigua.
+- **[🛡️ Seguridad Zero-Plaintext y Bóveda Cifrada](Arquitectura-Seguridad)**: Cifrado en reposo con AES-256-GCM, derivación Argon2id (`vault.json`), SQLite en memoria RAM (`rusqlite::serialize`/`deserialize`), persistencia atómica (`fs::rename` con `sync_all`) y clave de emergencia no ambigua.
 - **[🧮 Motor Matemático de Facturación](Arquitectura-Calculadora)**: Fórmulas exactas de facturación eléctrica 2.0TD y 3.0TD, compensación legal de excedentes fotovoltaicos (RD 244/2019), bono social, gas natural (tarifas RL) y proyección anualizada a 365 días.
-- **[🔌 Capa IPC, Bus de Eventos y DOM](Arquitectura-IPC-Eventos)**: Capa de abstracción Tauri IPC v1/v2, bus reactivo con catálogo inmutable `APP_EVENTS`, saneamiento del DOM sin monkey-patching y sistema unificado de notificaciones toast y modales M3.
+- **[🔌 Capa IPC, Bus de Eventos y DOM](Arquitectura-IPC-Eventos)**: Arquitectura nativa en Tauri v2, bus reactivo con catálogo inmutable `APP_EVENTS`, saneamiento del DOM sin monkey-patching y sistema unificado de notificaciones toast y modales M3.
 
 ---
 

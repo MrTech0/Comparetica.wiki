@@ -41,8 +41,10 @@ Gestiona las ofertas eléctricas tanto de baja tensión doméstica como industri
    - **Comercializadora**: Selector desplegable con las marcas dadas de alta.
    - **Nombre de la Tarifa**: Nombre comercial de la oferta (ej. *"Plan Tranquilidad 2.0TD"*, *"Fórmula Empresa Pyme 3.0TD"*).
    - **Tipo de Tarifa**: Selección entre **2.0TD** (2 potencias, 3 energías) o **3.0TD** (6 potencias, 6 energías).
-   - **Rango de Vigencia**: Fecha de inicio y fin de la oferta mediante calendario interactivo.
-2. **Precios de Potencia (€/kW/año)**:
+   - **Notas**: Observaciones internas sobre la oferta o condiciones particulares.
+2. **Precios de Potencia (€/kW/día)**:
+   - Para mayor usabilidad y evitar errores, el formulario solicita los precios en **€/kW/día** (con precisión de hasta 7 decimales).
+   - Al guardar, el controlador multiplica automáticamente por 365 para persistir el término anualizado (€/kW/año) en SQLite.
    - Para 2.0TD: Precios de P1 (Punta) y P2 (Valle).
    - Para 3.0TD: Precios de P1 a P6.
 3. **Precios de Energía (€/kWh)**:
@@ -50,9 +52,8 @@ Gestiona las ofertas eléctricas tanto de baja tensión doméstica como industri
    - Para 3.0TD: Precios de P1 a P6.
    - **Precio de Excedente Solar (Opcional)**: Compensación en €/kWh para clientes con placas solares de autoconsumo.
 4. **Configuración de Comisiones Comerciales**:
-   - **Comisión Base Fija (€)**: Importe fijo devengado por la firma del contrato.
    - **Constructor Dinámico de Tramos por Consumo (kWh)**: Permite añadir reglas escalonadas (ej. *Hasta 2.500 kWh -> 30 €*, *De 2.501 a 5.000 kWh -> 60 €*, *Desde 5.001 kWh -> 100 €*).
-   - **Constructor Dinámico de Tramos por Potencia (kW)**: Reglas escalonadas basadas en la potencia máxima contratada.
+   - **Constructor Dinámico de Tramos por Potencia (kW)**: Reglas escalonadas basadas en la potencia contratada.
 
 ---
 
@@ -67,12 +68,12 @@ Gestiona el catálogo de ofertas para suministros de gas natural canalizado.
      - `RL.2`: Consumos entre 5.000 y 15.000 kWh/año (viviendas con calefacción individual).
      - `RL.3`: Consumos entre 15.000 y 50.000 kWh/año (grandes viviendas o pequeños negocios).
      - `RL.4`: Consumos entre 50.000 y 300.000 kWh/año (pymes, panaderías, hostelería).
-   - Rango de vigencia de la oferta (fechas de inicio y fin).
+   - **Notas**: Observaciones internas sobre el producto.
 2. **Términos de Facturación**:
    - **Término Fijo Mensual**: Coste fijo en **€/mes**.
    - **Término Variable**: Coste del gas consumido en **€/kWh**.
 3. **Comisiones de Gas**:
-   - Comisión fija (€) y constructor de tramos escalonados por consumo anual (kWh).
+   - Constructor de tramos escalonados por consumo anual (kWh).
 
 ---
 
@@ -80,7 +81,7 @@ Gestiona el catálogo de ofertas para suministros de gas natural canalizado.
 
 El subsistema de tarifas está compuesto por:
 - **Controlador de Vista**: `src/js/views/tariffs.js`
-- **Selector de Rango de Fechas**: `src/js/components/date_range_picker.js`
+- **Filtro de Fechas de Registro**: `src/js/components/date_range_picker.js`
 - **Capa de Persistencia**: `getTarifasLuz`, `addTarifaLuz`, `getTarifasGas`, `addTarifaGas` en `src/js/db.js`
 - **Esquema de Tablas SQLite**: `src-tauri/src/db.rs`
 
@@ -115,11 +116,11 @@ erDiagram
         REAL energia_p5
         REAL energia_p6
         REAL excedente
-        REAL comision
         TEXT comision_tramos_consumo "JSON"
         TEXT comision_tramos_potencia "JSON"
-        DATE fecha_inicio
-        DATE fecha_fin
+        TEXT notas
+        INTEGER activo
+        TIMESTAMP creado_en
     }
 
     TARIFAS_GAS {
@@ -129,10 +130,10 @@ erDiagram
         TEXT tipo_tarifa "RL.1 | RL.2 | RL.3 | RL.4"
         REAL termino_fijo
         REAL termino_variable
-        REAL comision
         TEXT comision_tramos_consumo "JSON"
-        DATE fecha_inicio
-        DATE fecha_fin
+        TEXT notas
+        INTEGER activo
+        TIMESTAMP creado_en
     }
 ```
 
@@ -156,9 +157,9 @@ En lugar de crear tablas relacionales rígidas para los escalados de comisiones 
 
 ---
 
-### Componente de Calendario Material Design 3 (`M3DateRangePicker`)
+### Componente de Filtrado por Fecha (`M3DateRangePicker`)
 
-Para garantizar una experiencia visual integrada y consistente con el diseño de escritorio sin depender de librerías externas pesadas:
-- Implementado en `src/js/components/date_range_picker.js` como una clase autónoma en JavaScript moderno.
-- Permite seleccionar con dos clics la fecha de inicio y fin de validez de la oferta.
-- Sincroniza automáticamente los campos ocultos `fecha_inicio` y `fecha_fin` formateados en estándar ISO (`YYYY-MM-DD`).
+Para facilitar la localización de ofertas en catálogos extensos sin saturar la interfaz:
+- Implementado en `src/js/components/date_range_picker.js` como una clase autónoma en JavaScript moderno adaptada a Material Design 3.
+- Se integra en la barra de filtros superior de las listas (`#filter-light-date-range-container` y `#filter-gas-date-range-container`).
+- Permite al asesor filtrar dinámicamente las tarifas mostradas en la tabla según el rango de fechas en que fueron dadas de alta o actualizadas (`creado_en`).

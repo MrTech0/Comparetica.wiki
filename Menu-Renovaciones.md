@@ -84,16 +84,20 @@ El subsistema del radar está compuesto por:
 ```sql
 CREATE TABLE IF NOT EXISTS renovaciones (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    cliente_id INTEGER NOT NULL REFERENCES clientes(id),
+    cliente_id INTEGER NOT NULL,
+    tipo_energia TEXT NOT NULL DEFAULT 'Luz',
     cups TEXT,
-    tipo_energia TEXT DEFAULT 'LUZ',
     comercializadora_actual TEXT,
     tarifa_actual TEXT,
     fecha_firma DATE NOT NULL,
+    duracion_meses INTEGER DEFAULT 12,
     fecha_vencimiento DATE NOT NULL,
-    estado_renovacion TEXT DEFAULT 'Pendiente', -- 'Pendiente' | 'Renovado' | 'Cancelado'
+    fecha_aviso_personalizada DATE,
+    estado_renovacion TEXT NOT NULL DEFAULT 'Pendiente', -- 'Pendiente' | 'Renovado' | 'Cancelado'
     notas TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE
 );
 ```
 
