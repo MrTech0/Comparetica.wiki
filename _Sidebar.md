@@ -4,7 +4,7 @@
 
 ### 🖥️ Módulos de la App
 * [⚡ 01. Menú de Inicio (Precios)](Menu-Inicio-Precios-del-Dia)
-* *02. Comparador de Ofertas*
+* [📊 02. Comparador de Ofertas](Menu-Comparador)
 * *03. Asistente (Wizard)*
 * *04. Historial de Comparativas*
 * *05. Cartera de Clientes y LOPD*

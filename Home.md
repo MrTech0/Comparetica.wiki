@@ -17,7 +17,7 @@ Esta wiki está organizada con un **doble enfoque** en cada sección:
 | # | Módulo | Descripción | Estado |
 | :---: | :--- | :--- | :---: |
 | **01** | **[⚡ Menú de Inicio (Precios del Día)](Menu-Inicio-Precios-del-Dia)** | Precios en tiempo real del PVPC y mercado mayorista (OMIE) vía API oficial de Red Eléctrica de España. | ✅ Documentado |
-| **02** | **Comparador de Facturas y Ofertas** | Motor de simulación de consumo anualizado, optimización de potencias y cálculo de comisiones. | ⏳ En elaboración |
+| **02** | **[📊 Comparador de Facturas y Ofertas](Menu-Comparador)** | Motor de simulación de consumo anualizado, optimización de potencias y cálculo de comisiones. | ✅ Documentado |
 | **03** | **Asistente de Estudio (Wizard)** | Flujo guiado paso a paso para la confección y guardado de estudios comparativos. | ⏳ En elaboración |
 | **04** | **Historial de Comparativas** | Archivo histórico, filtrado dinámico y exportación ejecutiva de informes en PDF. | ⏳ En elaboración |
 | **05** | **Cartera de Clientes y LOPD** | Gestión de suministros (CUPS), estados de inactividad automática y bloqueo legal LOPD con certificado. | ⏳ En elaboración |
