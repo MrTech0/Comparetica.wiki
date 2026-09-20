@@ -19,7 +19,7 @@ Esta wiki está organizada con un **doble enfoque** en cada sección:
 | **01** | **[⚡ Menú de Inicio (Precios del Día)](Menu-Inicio-Precios-del-Dia)** | Precios en tiempo real del PVPC y mercado mayorista (OMIE) vía API oficial de Red Eléctrica de España. | ✅ Documentado |
 | **02** | **[📊 Comparador de Facturas y Ofertas](Menu-Comparador)** | Motor de simulación de consumo anualizado, optimización de potencias y cálculo de comisiones. | ✅ Documentado |
 | **03** | **[👥 Cartera de Clientes y LOPD](Menu-Clientes-LOPD)** | Gestión de suministros (CUPS), estados de inactividad automática y bloqueo legal LOPD con certificado. | ✅ Documentado |
-| **04** | **Agentes Comerciales** | Administración de asesores, comisiones y asignación de cartera de clientes. | ⏳ En elaboración |
+| **04** | **[👔 Agentes Comerciales](Menu-Agentes)** | Administración de asesores, comisiones y asignación de cartera de clientes. | ✅ Documentado |
 | **05** | **Catálogo de Tarifas y Asistente CSV** | Mantenimiento de comercializadoras, tarifas de luz/gas e importación asistida. | ⏳ En elaboración |
 | **06** | **Historial de Comparativas** | Archivo histórico, filtrado dinámico y exportación ejecutiva de informes en PDF. | ⏳ En elaboración |
 | **07** | **Radar de Renovaciones** | Panel de control de contratos próximos a vencer para retención proactiva. | ⏳ En elaboración |
