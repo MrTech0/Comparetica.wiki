@@ -10,7 +10,7 @@
 * [🏷️ 05. Catálogo de Tarifas](Menu-Tarifas)
 * [📑 06. Historial de Comparativas](Menu-Historial)
 * [📅 07. Radar de Renovaciones](Menu-Renovaciones)
-* *08. Configuración y Ajustes*
+* [⚙️ 08. Configuración y Ajustes](Menu-Ajustes)
 * *09. Copias de Seguridad*
 * *10. Asistente de Inicio (Wizard)*
 
