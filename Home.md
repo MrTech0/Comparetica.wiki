@@ -14,18 +14,18 @@ Esta wiki está organizada con un **doble enfoque** en cada sección:
 
 ### 🖥️ Módulos de la Aplicación
 
-| # | Módulo | Descripción | Estado |
-| :---: | :--- | :--- | :---: |
-| **01** | **[⚡ Menú de Inicio (Precios del Día)](Menu-Inicio-Precios-del-Dia)** | Precios en tiempo real del PVPC y mercado mayorista (OMIE) vía API oficial de Red Eléctrica de España. | ✅ Documentado |
-| **02** | **[📊 Comparador de Facturas y Ofertas](Menu-Comparador)** | Motor de simulación de consumo anualizado, optimización de potencias y cálculo de comisiones. | ✅ Documentado |
-| **03** | **[👥 Cartera de Clientes y LOPD](Menu-Clientes-LOPD)** | Gestión de suministros (CUPS), estados de inactividad automática y bloqueo legal LOPD con certificado. | ✅ Documentado |
-| **04** | **[👔 Agentes Comerciales](Menu-Agentes)** | Administración de asesores, comisiones y asignación de cartera de clientes. | ✅ Documentado |
-| **05** | **[🏷️ Catálogo de Tarifas y Comercializadoras](Menu-Tarifas)** | Mantenimiento de comercializadoras, tarifas de luz/gas y matrices de comisiones. | ✅ Documentado |
-| **06** | **[📑 Historial de Comparativas](Menu-Historial)** | Archivo histórico, trazabilidad de contratos, scoring y reportes ejecutivos en PDF. | ✅ Documentado |
-| **07** | **[📅 Radar de Renovaciones](Menu-Renovaciones)** | Panel de control de contratos próximos a vencer para retención proactiva. | ✅ Documentado |
-| **08** | **[⚙️ Configuración y Ajustes](Menu-Ajustes)** | Identidad corporativa, seguridad de la bóveda, importador CSV y umbrales de negocio. | ✅ Documentado |
-| **09** | **[💾 Copias de Seguridad Cifradas](Menu-Backups)** | Exportación/importación segura, respaldos automáticos y retención inteligente. | ✅ Documentado |
-| **10** | **[🧙 Asistente de Inicio Rápido (Wizard)](Menu-Wizard)** | Configuración guiada en dos pasos al iniciar la aplicación por primera vez. | ✅ Documentado |
+| # | Módulo | Descripción |
+| :---: | :--- | :--- |
+| **01** | **[⚡ Menú de Inicio (Precios del Día)](Menu-Inicio-Precios-del-Dia)** | Precios en tiempo real del PVPC y mercado mayorista (OMIE) vía API oficial de Red Eléctrica de España. |
+| **02** | **[📊 Comparador de Facturas y Ofertas](Menu-Comparador)** | Motor de simulación de consumo anualizado, optimización de potencias y cálculo de comisiones. |
+| **03** | **[👥 Cartera de Clientes y LOPD](Menu-Clientes-LOPD)** | Gestión de suministros (CUPS), estados de inactividad automática y bloqueo legal LOPD con certificado. |
+| **04** | **[👔 Agentes Comerciales](Menu-Agentes)** | Administración de asesores, comisiones y asignación de cartera de clientes. |
+| **05** | **[🏷️ Catálogo de Tarifas y Comercializadoras](Menu-Tarifas)** | Mantenimiento de comercializadoras, tarifas de luz/gas y matrices de comisiones. |
+| **06** | **[📑 Historial de Comparativas](Menu-Historial)** | Archivo histórico, trazabilidad de contratos, scoring y reportes ejecutivos en PDF. |
+| **07** | **[📅 Radar de Renovaciones](Menu-Renovaciones)** | Panel de control de contratos próximos a vencer para retención proactiva. |
+| **08** | **[⚙️ Configuración y Ajustes](Menu-Ajustes)** | Identidad corporativa, seguridad de la bóveda, importador CSV y umbrales de negocio. |
+| **09** | **[💾 Copias de Seguridad Cifradas](Menu-Backups)** | Exportación/importación segura, respaldos automáticos y retención inteligente. |
+| **10** | **[🧙 Asistente de Inicio Rápido (Wizard)](Menu-Wizard)** | Configuración guiada en dos pasos al iniciar la aplicación por primera vez. |
 
 ---
 
