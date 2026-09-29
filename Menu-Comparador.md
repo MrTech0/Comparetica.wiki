@@ -7,7 +7,7 @@ El **Comparador** es el motor analítico central de Comparetica. Permite al cons
 ## 1. 🎯 Visión Funcional (Guía del Asesor)
 
 ### ¿Qué valor aporta en la operativa diaria?
-1. **Precisión Matemática Absoluta**: Modela con exactitud hasta el último concepto de la factura (potencias, energías, excedentes solares, alquiler de contador, impuestos especiales, bonos sociales y penalizaciones), evitando discrepancias entre la oferta presentada y la primera factura real que reciba el cliente.
+1. **Cálculo Detallado**: Modela potencia, energía, excedentes, alquiler, impuestos y conceptos adicionales con los datos introducidos. El resultado es una estimación anualizada; no garantiza el importe de la primera factura ni el ahorro futuro.
 2. **Comparativa Multi-Suministro Específica por CUPS**: Modela suministros individuales de electricidad en baja tensión (**Tarifa 2.0TD** para hogares/pequeños negocios y **Tarifa 3.0TD** para pymes/industria) y gas natural (**Tarifas RL.1 a RL.4**), asociando cada cálculo estrictamente a la acometida física real del cliente.
 3. **Modo Privado para Presentaciones en Vivo**: El asesor puede sentarse junto al cliente o compartir pantalla con total tranquilidad: un interruptor global difumina visualmente todas las cifras de comisiones sin ocultar los ahorros del cliente.
 4. **Respaldo Legal RGPD**: Exige la confirmación explícita de consentimiento antes de ejecutar el estudio e impide procesar clientes inactivos o bloqueados por derecho de supresión LOPD.
@@ -126,6 +126,7 @@ $$\text{Descuento Efectivo} = \text{Total Energía} - \text{Energía Neta}$$
 
 #### 4. Bono Social y Régimen de Financiación
 - **Descuento Bono Social**: Aplica un porcentaje de bonificación sobre la suma de potencia y energía neta:
+  - Es una capacidad de `calculator.js` mediante `input.bonoSocialPct`; el formulario actual no ofrece ese campo y el motor usa cero si no se recibe.
   $$\text{Base Bono} = \text{Total Potencia} + \text{Energía Neta}$$
   $$\text{Descuento Bono} = \text{Base Bono} \times \left(\frac{\% \text{ Descuento}}{100}\right)$$
 - **Financiación del Bono Social (Cargo Regulado)**: Cargo fijo por día establecido por el Ministerio:
@@ -136,7 +137,7 @@ $$\text{Base IEE} = \text{Base Bono} - \text{Descuento Bono}$$
 $$\text{IEE} = \text{Base IEE} \times \left(\frac{\% \text{ IEE}}{100}\right)$$
 
 #### 6. Base Imponible e IVA/IGIC
-$$\text{Base Imponible} = \text{Base IEE} + \text{IEE} + \text{Alquiler Contador} + \text{Coste Financiación Bono} + \text{Otros Conceptos}$$
+$$\text{Base Imponible} = \text{Base IEE} + \text{IEE} + \text{Alquiler Contador} + \text{Coste Financiación Bono} + \text{Otros Conceptos} + \text{Reactiva}$$
 $$\text{Total Factura Periodo} = \text{Base Imponible} \times \left(1 + \frac{\% \text{ IVA}}{100}\right)$$
 
 #### 7. Proyección Anualizada
@@ -153,19 +154,19 @@ $$\text{Total Anual} = \text{Total Factura Periodo} \times \text{Factor Escala}$
 2. **Término Variable**:
    $$\text{Término Variable Periodo} = \text{Consumo} (\text{kWh}) \times \text{Precio Variable} \left(\frac{\text{€}}{\text{kWh}}\right)$$
 3. **Impuesto Especial sobre Hidrocarburos**:
-   $$\text{Impuesto Hidrocarburos} = \text{Consumo} (\text{kWh}) \times 0.00234 \left(\frac{\text{€}}{\text{kWh}}\right)$$
+   $$\text{Impuesto Hidrocarburos} = \text{Consumo} (\text{kWh}) \times \text{Tipo Introducido} \left(\frac{\text{€}}{\text{kWh}}\right)$$
 4. **Base Imponible y Total**:
-   $$\text{Base Imponible} = \text{Término Fijo} + \text{Término Variable} + \text{Impuesto Hidrocarburos} + \text{Alquiler Contador}$$
+   $$\text{Base Imponible} = \text{Término Fijo} + \text{Término Variable} + \text{Impuesto Hidrocarburos} + \text{Alquiler Contador} + \text{Otros Conceptos}$$
    $$\text{Total Gas} = \text{Base Imponible} \times \left(1 + \frac{\% \text{ IVA}}{100}\right)$$
 
 ---
 
 ### Algoritmo de Resolución de Comisiones (`resolveCommission`)
 
-El sistema permite configurar comisiones fijas o estructuradas por tramos según el volumen del cliente:
+`resolveCommission` reside en `src/js/views/calculator_view.js`, no en el módulo matemático puro. Evalúa las comisiones estructuradas por tramos:
 1. **Comisión por Tramos de Consumo**: Se evalúa el consumo anual proyectado ($\text{Consumo Factura} \times \frac{365}{D}$).
 2. **Comisión por Tramos de Potencia**: Se evalúa la potencia máxima contratada entre todos los periodos ($\max(P_1, \dots, P_6)$).
-3. **Evaluación de Mayor a Menor**: La función evalúa la matriz de tramos (`desde`, `hasta`, `rango`) en orden inverso para garantizar que los tramos superiores prevalezcan ante cualquier solapamiento de rangos en los acuerdos comerciales.
+3. **Evaluación en Orden Inverso**: Recorre la lista de tramos de final a principio; no la ordena por importe ni por límite. Si hay criterios de consumo y potencia, devuelve el mayor de los dos resultados, no su suma.
 
 ---
 
@@ -176,4 +177,4 @@ Cuando el usuario pulsa **Guardar Comparativa**:
   - Todas las entradas introducidas por el usuario.
   - El desglose exacto de costes de la factura del cliente en ese instante.
   - Las condiciones comerciales completas de la tarifa propuesta en ese momento.
-- **¿Por qué este diseño?**: Si dentro de 6 meses la comercializadora modifica los precios de esa tarifa o la da de baja en el catálogo, el estudio guardado en el historial **no se corrompe ni cambia sus cifras**, garantizando la validez contable del informe histórico original.
+- **Motivo**: El informe recupera los valores guardados en el JSON del estudio, en lugar de recalcularlos con el catálogo vigente. Cambiar una tarifa posteriormente no cambia por ese motivo las cifras del estudio anterior.

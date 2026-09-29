@@ -1,117 +1,69 @@
-# 💾 Menú: Copias de Seguridad Cifradas (Backups)
+# 💾 Menú: Copias de Seguridad Cifradas
 
-El módulo de **Copia de Seguridad** garantiza la custodia, soberanía y recuperación ante desastres de toda la información comercial y contractual almacenada en Comparetica. Proporciona mecanismos tanto para exportaciones e importaciones manuales como para la ejecución automática de copias al cerrar la aplicación, manteniendo en todo momento la protección criptográfica integral (**Zero-Plaintext**).
+Las copias permiten trasladar o recuperar la base de datos local de Comparetica. Esta página describe el código de `main`; consulta [Cambios recientes](Cambios-recientes) para distinguirlo de los instaladores publicados.
 
----
+## 1. Guía del asesor
 
-## 1. 🎯 Visión Funcional (Guía del Asesor)
+### Crear una copia manual
 
-### ¿Por qué es fundamental la política de copias en Comparetica?
-1. **Almacenamiento 100% Local y Soberano**: Comparetica no envía la cartera de clientes, tarifas ni comparativas a ningún servidor en la nube de terceros. Todo reside exclusivamente en el equipo del asesor.
-2. **Protección Criptográfica en Reposo**: Las copias generadas (archivos `.bak`) están fuertemente cifradas con la misma tecnología de la bóveda de la aplicación (**AES-256-GCM + Argon2id**). Si un archivo `.bak` se pierde, se copia indebidamente o se guarda en un pendrive extraviado, nadie puede leer los datos personales sin la Contraseña Maestra.
-3. **Automatización al Cerrar la Aplicación**: El asesor no necesita recordar hacer copias manualmente. Cada vez que se cierra Comparetica, el sistema genera de forma silenciosa un respaldo con la fecha y hora del día.
-4. **Política de Retención sin Desperdicio de Espacio**: Elimina automáticamente las copias antiguas que superen los días configurados (por defecto 7 días), evitando saturar el disco duro.
+1. Abre **Copia de Seguridad** y pulsa **Crear Copia...**.
+2. Elige dónde guardar el archivo. El nombre propuesto es `comparetica_backup_DD_MM_HH_MM_SS.bak`.
+3. Conserva la contraseña maestra correspondiente a esa copia. Cambiar después la contraseña de la app no modifica los respaldos anteriores.
 
----
+El respaldo contiene la base cifrada y su bóveda de claves. Los datos de consultora y el logotipo guardados en la tabla `ajustes` viajan dentro de la base; no incluye todos los archivos de la carpeta de la aplicación, las preferencias del navegador ni `config.json`.
 
-### Componentes de la Interfaz
+### Restaurar una copia cifrada
 
-```
-+-------------------------------------------------------------------------------+
-|  Copias de Seguridad                                                          |
-|  Protege tus datos locales mediante respaldos cifrados y automatizados        |
-+-------------------------------------------------------------------------------+
-|  [📤 Crear Copia de Seguridad...]        [📥 Restaurar Copia de Seguridad...]  |
-+-------------------------------------------------------------------------------+
-|  Configuración de Copias Automáticas                                          |
-|  Ubicación de guardado:                                                       |
-|  [ C:\Users\Usuario\Comparetica_backups                     ] [📁 Examinar...] |
-|                                                               [🔄 Restablecer]|
-|  Política de Retención:                                                       |
-|  Conservar copias durante los últimos: [ 7 ] días                             |
-+-------------------------------------------------------------------------------+
-```
+1. Pulsa **Restaurar Copia...** y confirma la sustitución de los datos actuales.
+2. Introduce **la contraseña maestra de la copia**, que puede ser distinta de la contraseña actual.
+3. Selecciona el archivo `.bak`.
+4. La app comprueba la bóveda, descifra la base y ejecuta `PRAGMA integrity_check` **antes de sustituir los archivos actuales**.
 
----
+Una contraseña incorrecta, una bóveda inválida o una base dañada hacen que la restauración se rechace conservando los datos anteriores. Si es válida, se instala la pareja base/bóveda y se cierra la sesión de base de datos en memoria. La app de producción se reinicia; en desarrollo se recarga la interfaz y se vuelve a iniciar sesión con la contraseña de la copia.
 
-### Operativa Práctica
+### Importar una base SQLite antigua
 
-#### 1. Exportación Manual (`📤 Crear Copia...`)
-- Abre el selector de archivos del sistema operativo para guardar un archivo con el formato:
-  `comparetica_backup_DD_MM_HH_MM_SS.bak`
-- **Uso habitual**: Antes de formatear el ordenador, al migrar de equipo portátil a sobremesa o para guardar un archivo en un almacenamiento externo seguro.
+También se admiten archivos `.db` sin cifrar. Deja vacío el campo de contraseña de la copia:
 
-#### 2. Restauración Manual (`📥 Restaurar Copia...`)
-- Permite seleccionar un archivo `.bak` previo para volcar toda su información.
-- **Protocolo de Seguridad**:
-  - Muestra un cuadro de advertencia de confirmación obligatoria explicando que los datos locales actuales se sobrescribirán con el contenido del respaldo.
-  - La aplicación se reinicia automáticamente tras la restauración para montar la nueva base de datos en memoria y exigir la Contraseña Maestra de la copia.
+- **Sesión desbloqueada**: se importa en memoria y se guarda cifrada con la clave de la sesión actual.
+- **Primer uso, sin bóveda**: se guarda una base local antigua pendiente de cifrar al configurar la contraseña maestra.
+- **Bóveda configurada pero bloqueada**: hay que desbloquear la app antes de importar una base sin cifrar.
 
-#### 3. Copia Automática Programada al Salir
-- Cada vez que el usuario pulsa el botón de cerrar la ventana de Comparetica, el runtime de Tauri intercepta el evento de cierre y ejecuta la copia automática en segundo plano antes de finalizar el proceso.
+El archivo original elegido por el usuario no se elimina. El selector también admite `.zip`, pero el código no descomprime archivos ZIP: reconoce el contenido JSON de una copia cifrada o la cabecera SQLite, independientemente de la extensión.
 
-#### 4. Elección del Directorio y Nube Personal
-- El botón **Examinar...** permite redirigir la carpeta `Comparetica_backups` a una unidad de red local (NAS) o a carpetas locales sincronizadas con servicios de almacenamiento en la nube (como Google Drive, Microsoft OneDrive, Dropbox o Nextcloud).
-- El botón **Restablecer** devuelve la ubicación a la ruta predeterminada en la carpeta de usuario (`Home`).
+### Copias automáticas y retención
 
----
+- Al solicitar el cierre de la ventana de escritorio, `perform_auto_backup` intenta crear `comparetica_auto_backup_DD_MM_HH_MM_SS.bak` a partir de la base cifrada y la bóveda existentes.
+- La carpeta predeterminada es `Comparetica_backups` dentro del directorio personal. **Examinar...** permite elegir una carpeta contenedora y **Restablecer** vuelve a la ubicación predeterminada.
+- La retención predeterminada es de **7 días**. La limpieza por antigüedad se aplica a copias automáticas `.bak` y `.db` con el prefijo esperado; las copias manuales no se purgan con esta regla.
+- El cierre forzado, la falta de archivos cifrados o un error de escritura pueden impedir una copia. No es una tarea programada que se ejecute con la app cerrada.
 
-## 2. ⚙️ Arquitectura Interna y Funcionamiento Técnico (Bajo el Capó)
+## 2. Arquitectura interna
 
-El subsistema de copias de seguridad reside en:
-- **Controlador Frontend**: `src/js/views/backup.js`
-- **Capa Nativa de Escritorio**: Comandos Tauri en `src-tauri/src/db.rs` y `src-tauri/src/lib.rs`:
-  - `export_backup`, `import_backup`, `get_backup_directory`, `setup_backup_directory`, `get_backup_retention`, `set_backup_retention`.
+| Elemento | Implementación |
+| --- | --- |
+| Interfaz | `src/js/views/backup.js` y `src/js/auth.js` para restauración durante el primer acceso |
+| Contraseña de la copia | `showBackupPasswordPrompt` en `src/js/ui.js` |
+| Exportación, selección de archivos y copia al cerrar | `src-tauri/src/lib.rs` |
+| Validación, instalación y recuperación de restauraciones | `src-tauri/src/db.rs` |
 
-### Estructura del Archivo `.bak` (Contenedor Hermético)
+### Formato del respaldo
 
-Un archivo `.bak` de Comparetica no es una base de datos SQLite en texto plano. Es un paquete estructurado en formato JSON que encapsula:
+El `.bak` es un contenedor JSON con dos campos:
 
-```
-+───────────────────────────────────────────────────────────────+
-|               Archivo de Respaldo .bak Cifrado                |
-+───────────────────────────────────────────────────────────────+
-| 1. Metadatos de la Bóveda ("vault"):                          |
-|    - Salt criptográfico (Argon2id, 16 bytes)                  |
-|    - MDK cifrada con Contraseña Maestra (AES-256-GCM)         |
-|    - MDK cifrada con Clave de Recuperación (AES-256-GCM)      |
-+───────────────────────────────────────────────────────────────+
-| 2. Base de Datos SQLite Cifrada en Reposo ("db_enc"):         |
-|    - Payload íntegro codificado en Base64 de                  |
-|      comparetica.db.enc (cifrado con AES-256-GCM y Nonce 12B) |
-+───────────────────────────────────────────────────────────────+
-```
+- `db_enc`: bytes de `comparetica.db.enc` codificados en Base64. El cifrado es AES-256-GCM con nonce de 12 bytes.
+- `vault`: objeto de `vault.json`, con el estado de inicialización, las sales de contraseña y recuperación de **32 bytes** y las dos copias cifradas de la clave de datos (MDK).
 
-Gracias a este empaquetado dual, una copia de seguridad es **100% portable a cualquier otro ordenador** con Comparetica instalado sin depender de archivos de configuración externos.
+Base64 es una codificación; la confidencialidad del contenido de la base procede del cifrado. El contenedor y los metadatos de la bóveda no se cifran como un único archivo adicional.
 
----
+### Restauración y recuperación tras una interrupción
 
-### Diagrama del Ciclo de Auto-Backup y Retención al Cerrar
+`restore_encrypted_backup` valida el respaldo, prepara archivos `.restore-new`, conserva los originales como `.restore-old` y escribe el registro `restore-in-progress.json`. Después sustituye la base y la bóveda. Si falla la instalación, intenta recuperar los originales; si el proceso se interrumpe, `recover_interrupted_restore` los recupera al arrancar.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Usuario
-    participant Tauri as Runtime Nativo (Tauri v2)
-    participant DB as Backend Rust (src-tauri/src/db.rs)
-    participant FS as Sistema de Archivos
+### Alcance de la escritura atómica
 
-    Usuario->>Tauri: Cierra la ventana de la app
-    Tauri->>DB: Interceptar on_window_event(CloseRequested)
-    DB->>DB: Serializar base de datos SQLite en RAM (rusqlite::serialize)
-    DB->>DB: Cifrar bytes en memoria con clave derivada del vault
-    DB->>FS: Guardar atómicamente Comparetica_backup_YYYYMMDD_HHMMSS.bak
-    DB->>FS: Escanear directorio Comparetica_backups
-    Note over DB,FS: Purgar ficheros .bak cuya antigüedad > días retención
-    DB-->>Tauri: Copia finalizada con éxito
-    Tauri->>Tauri: Destruir clave de memoria RAM y cerrar proceso
-```
+La persistencia de **la base cifrada** usa un temporal sincronizado y `fs::rename`. Las exportaciones `.bak` manuales y automáticas usan actualmente `std::fs::write`, sin ese protocolo de sustitución. La protección de la base no implica que una copia `.bak` quede garantizada ante un corte durante su escritura. La validación al restaurar permite rechazar copias dañadas.
 
----
+### Pruebas relacionadas
 
-### Escritura Atómica Crash-Resilient (`fs::rename` + `sync_all`)
-
-Para garantizar que un corte de corriente o apagado forzado del equipo a mitad de una copia nunca genere un fichero `.bak` corrompido:
-1. El backend de Rust escribe primero el respaldo en un archivo temporal de trabajo con extensión `.tmp`.
-2. Ejecuta `std::fs::File::sync_all()` para forzar a la controladora del disco duro a vaciar sus buffers físicos de caché.
-3. Ejecuta `std::fs::rename()` para sustituir el nombre de forma **atómica a nivel de sistema de archivos**.
+Las pruebas Rust de `db.rs` cubren contraseña incorrecta, contenido alterado, metadatos de recuperación incompletos, restauraciones válidas y recuperación de una instalación interrumpida. Las pruebas JavaScript de `test/ipc_and_ui.test.js` cubren la introducción, cancelación y limpieza de la contraseña de la copia.

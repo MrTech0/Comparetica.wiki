@@ -25,9 +25,9 @@ El módulo de **Historial** es el libro de registro central de todos los estudio
 |  Historial de Comparativas                                                                    |
 |  [KPI: 124 Estudios]  [KPI: 82 Aceptadas]  [KPI: 3.450,00 € Pendientes]  [KPI: 14.820,00 € Cobradas] |
 +-----------------------------------------------------------------------------------------------+
-|  [🔍 Buscar cliente o CUPS...]    [Estado Propuesta: Todos ▼]    [Estado Cobro: Todos ▼]      |
+|  [🔍 Buscar cliente o CUPS...]                                                               |
 +-----------------------------------------------------------------------------------------------+
-| Fecha    | Cliente          | CUPS       | Tipo | Ahorro Anual | Propuesta | Contrato  | Comisión | Acciones |
+| Fecha ↕ | Cliente | CUPS | Tipo | Ahorro Anual ↕ | Estado ▼ | Contrato ▼ | Comisión | Cobro ▼ | Acciones |
 +-----------------------------------------------------------------------------------------------+
 | 20/09/26 | Talleres Vega SL | ES0021...  | 2.0TD| 640,50 €/año | [🟢 Aceptada] | [✅ Firmado] | 120,00 € | [👁️][📄][🗑️] |
 | 19/09/26 | Café Central     | ES0021...  | 3.0TD| 1.890,20 €/año| [🟡 Pendiente]| [En trámite] | 350,00 € | [👁️][📄][🗑️] |
@@ -36,6 +36,12 @@ El módulo de **Historial** es el libro de registro central de todos los estudio
 ```
 
 ---
+
+### Filtros y ordenación de la tabla
+
+- Los filtros de **Estado**, **Contrato** y **Cobro Comisión** se abren desde sus respectivas cabeceras de columna.
+- Las cabeceras de **Fecha** y **Ahorro Anual** permiten alternar la ordenación; el icono indica la dirección.
+- Los cambios de estado actualizan los datos en memoria y vuelven a aplicar los filtros y la ordenación visibles.
 
 ### Flujo de Estados y Ciclo de Vida
 
@@ -46,10 +52,12 @@ El módulo de **Historial** es el libro de registro central de todos los estudio
 - ⏱️ **Ventana de gracia de 60 segundos**: Cuando se cambia el estado a *Aceptada* o *Rechazada*, el usuario dispone de 1 minuto para rectificar un clic accidental. Pasados 60 segundos, el selector se bloquea permanentemente para salvaguardar la integridad de las estadísticas contables.
 
 #### 2. Estado del Contrato con la Comercializadora
+- Solo es editable si la comparativa está **Aceptada**. Cuando llega a **Firmado y Activado**, queda bloqueado.
 - **Pendiente**: En espera de enviar documentación.
 - **En trámite**: Documentación enviada a la comercializadora, pendiente de validación.
 - ✅ **Firmado y Activado**: Contrato validado por la distribuidora y en suministro activo.
   - Al marcar este estado, la aplicación ofrece opcionalmente **dar de alta el contrato en el Radar de Renovaciones** para programar la alerta de vencimiento al cabo de 1 año.
+  - Si se cancela el alta de renovación, el contrato vuelve a **En trámite**; al guardar la renovación se mantiene **Firmado y Activado** y se refresca la tabla.
 - 🚫 **Rechazado por Scoring**: La comercializadora ha rechazado la operación por riesgo financiero o impagos previos.
   - En la fila aparece el botón de acción rápida **Relanzar Comparativa (`🔄`)**, que carga de nuevo los datos de consumo del cliente en el Comparador para cotizar con otra compañía de scoring más flexible.
 
@@ -67,6 +75,7 @@ Comparetica genera informes ejecutivos profesionales con diseño optimizado para
    - Renderiza el PDF directamente en un visor modal integrado dentro de la aplicación.
    - No crea archivos temporales en el disco duro (filosofía *Zero-Plaintext*).
 2. **Exportación Formal en PDF (`📄`)**:
+   - Antes de exportar permite elegir una contraseña opcional para el PDF; dejarla vacía genera el documento sin esa protección. No es la contraseña maestra de la bóveda.
    - Utiliza el diálogo nativo de Tauri (`save_pdf`) para permitir al asesor guardar el informe en la ubicación deseada de su equipo.
 3. **Contenido del Informe PDF**:
    - Cabecera corporativa con el **logotipo y datos fiscales de la consultora**.
@@ -143,7 +152,7 @@ stateDiagram-v2
 
 1. **Maquetación Vectorial**: `generatePDFReport(comparisonData)` en `src/js/pdf.js` dibuja tablas, fuentes tipográficas y elementos gráficos vectoriales mediante `jsPDF`.
 2. **Bypass de Almacenamiento en Disco**:
-   - Para previsualización: Se invoca `doc.output('blob')` y se convierte a un `URL.createObjectURL` que se inyecta en un `<iframe>` dentro de `#pdf-preview-modal`. Al cerrar el modal, el blob se revoca con `URL.revokeObjectURL()`.
+   - Para previsualización: Se invoca `doc.output('blob')` y se convierte a un `URL.createObjectURL` que se asigna a `#pdf-preview-iframe` dentro de `#dialog-pdf-preview`. El controlador de cierre llama a `URL.revokeObjectURL()` y limpia el visor.
    - Para guardado definitivo: Se invoca `doc.output('datauristring')`, se extrae el payload en base64 y se transfiere al comando de Tauri IPC:
      ```javascript
      const pdfBase64 = doc.output('datauristring').split(',')[1];
@@ -152,4 +161,4 @@ stateDiagram-v2
        base64Data: pdfBase64 
      });
      ```
-   - El backend de Rust descifra los bytes del base64 y abre el diálogo nativo del explorador del sistema operativo (`rfd::FileDialog`), escribiendo físicamente el fichero únicamente si el usuario confirma la ruta elegida.
+   - El backend de Rust decodifica Base64 y abre el diálogo nativo (`rfd::FileDialog`), escribiendo el PDF únicamente si el usuario confirma la ruta elegida. Base64 no es un cifrado del informe.

@@ -1,147 +1,102 @@
-# ⚙️ Menú: Configuración y Ajustes de la Aplicación
+# ⚙️ Menú: Configuración y Ajustes
 
-El módulo de **Configuración y Ajustes** es el centro neurálgico de personalización, administración del sistema y parametrización de Comparetica. Permite desde adaptar la identidad visual y datos fiscales de la consultora hasta gestionar la seguridad criptográfica de la bóveda, importar clientes masivamente desde archivos CSV y calibrar los umbrales de inactividad y renovación.
+El panel tiene nueve pestañas: **Apariencia**, **Consultora**, **Importación CSV**, **Seguridad y Cifrado**, **Actualizaciones**, **Limpieza**, **Parámetros**, **Información Legal** y **Acerca de**.
 
----
+## 1. Guía del asesor
 
-## 1. 🎯 Visión Funcional (Guía del Asesor)
+### Apariencia
 
-El panel de ajustes está organizado en **9 pestañas temáticas**:
+Selecciona la paleta de color y el tema claro u oscuro. Estas preferencias se mantienen localmente entre sesiones.
 
-```
-+---------------------------------------------------------------------------------------------------------------+
-|  Configuración del Sistema                                                                                    |
-|  [🎨 Apariencia] [🏢 Consultora] [📥 Importar CSV] [🔒 Seguridad] [🚀 Actualizaciones]                         |
-|  [🧹 Mantenimiento] [⏱️ Parámetros] [⚖️ Legal] [ℹ️ Acerca de]                                                 |
-+---------------------------------------------------------------------------------------------------------------+
-```
+### Consultora y logotipo
 
----
+Los datos de nombre, dirección y contacto se utilizan en los informes PDF.
 
-### Pestaña 1: 🎨 Apariencia y Personalización Visual
-- **Selector de Paleta de Color**: Permite elegir el acento cromático del sistema de diseño Material Design 3 (Azul Corporativo, Verde Esmeralda, Púrpura Profesional o Naranja Cálido).
-- **Tema Claro / Oscuro**: Sincronizado con el botón global de sol/luna en la barra lateral.
-- La preferencia se guarda localmente y se aplica de forma persistente en cada sesión.
+1. Selecciona un logo con el botón de archivo o **arrástralo al área del logotipo**.
+2. Se admiten **SVG, PNG, JPG, JPEG, WebP y AVIF**.
+3. Pulsa **Guardar Datos de Consultora** para aplicar la selección. Arrastrar o seleccionar un archivo prepara el cambio; el logo guardado sigue vigente hasta guardar.
 
----
+Si el formato no está admitido, se muestra un aviso y se **vacía el campo del archivo**. Si falla la lectura del archivo arrastrado o su guardado nativo, se informa del error y se conserva el logotipo anterior. La opción de eliminar el logo vuelve a la bombilla predeterminada.
 
-### Pestaña 2: 🏢 Datos de la Consultora y Logotipo
-Configura la información que se estampará automáticamente en los informes ejecutivos en PDF entregados a los clientes:
-- **Datos Fiscales y de Contacto**: Razón social, CIF, dirección completa (calle, número, código postal, localidad, provincia), página web, teléfono y correo electrónico.
-- **Logotipo Corporativo**: Permite subir la imagen de la consultora (soporta `.png`, `.jpg`, `.svg`, `.webp`, `.avif`).
-  - Previsualización en tiempo real.
-  - Almacenamiento cifrado en base de datos.
-  - Opción de eliminación para volver al membrete por defecto.
+La vista previa muestra el logo guardado. El arrastre funciona con archivos del explorador en Tauri y con eventos de archivo del navegador. Soltar una imagen en esta pestaña no activa el importador CSV que está oculto.
 
----
+### Importación CSV
 
-### Pestaña 3: 📥 Importador Masivo de Clientes desde CSV
-Asistente guiado en 3 pasos para volcar carteras completas de clientes procedentes de otros CRM o archivos Excel/CSV:
-1. **Carga y Arrastre (Drag & Drop)**: Permite arrastrar el fichero `.csv` o `.txt`. Soporta delimitadores por comas, punto y coma o tabuladores, y maneja codificaciones tanto **UTF-8** como **ISO-8859-1 (Latin-1)** con detección automática de caracteres especiales (tildes, eñes).
-2. **Auto-Mapeo Inteligente de Columnas**: Relaciona las columnas del archivo externo con los campos de Comparetica (*Nombre, CIF/DNI, CUPS, Teléfono, Email, etc.*), permitiendo ajustar manualmente cualquier asignación errónea.
-3. **Validación y Carga por Lotes**: Inspecciona duplicados y ejecuta la inserción masiva en SQLite con barra de progreso interactiva.
+Asistente en tres pasos para importar clientes y, cuando se mapean fechas de contrato, generar renovaciones asociadas:
 
----
+1. **Carga**: selecciona o arrastra un `.csv` o `.txt`. El separador puede ser coma, punto y coma o tabulador.
+2. **Mapeo y vista previa**: comprueba las asociaciones y las primeras cinco filas. Se normalizan mayúsculas, tildes y signos, se priorizan coincidencias exactas y se distinguen el nombre de empresa y el del agente comercial. Las cabeceras vacías no se asignan automáticamente.
+3. **Importación**: elige omitir o actualizar duplicados por CIF/DNI y revisa el resumen de importados, omitidos y errores. La carga se divide en lotes y muestra su progreso.
 
-### Pestaña 4: 🔒 Seguridad y Bóveda Criptográfica
-- **Cambio de Contraseña Maestra**: Permite renovar la contraseña que protege el acceso a la base de datos local.
-- **Re-encriptado de Claves en la Bóveda (*Vault*)**: Deriva una nueva clave criptográfica mediante **Argon2id** (64 MB de memoria, 3 rondas) y re-cifra la Master Data Key (MDK de 256 bits) mediante **AES-256-GCM** de forma instantánea en `vault.json`.
-- **Generación de Nueva Clave de Emergencia**: Emite automáticamente una nueva clave de recuperación de un solo uso (`RC-XXXX-XXXX-XXXX-XXXX`) con caracteres no ambiguos y permite descargar el resguardo en PDF.
+#### Codificación y formato
 
----
+- Los archivos seleccionados y arrastrados se leen como **bytes originales**.
+- Se intenta UTF-8 estricto. Si no es válido, se solicita confirmación para interpretar los bytes como **Windows-1252** (compatibilidad habitual con archivos descritos como Latin-1).
+- La conversión no modifica el archivo original.
+- Los campos entre comillas pueden contener separadores, saltos de línea y comillas dobles escapadas (`""`). Se rechaza una comilla sin cerrar con un aviso de formato CSV; no se presenta como un error de codificación.
 
-### Pestaña 5: ⏱️ Parámetros Operativos y Umbrales
-Calibra los automatismos de negocio de la aplicación:
-1. **Umbrales del Radar de Renovaciones**:
-   - Días para estado **Crítico** (por defecto: `30` días).
-   - Días para estado **Próximo** (por defecto: `60` días).
-   - Días para estado **En Radar** (por defecto: `90` días).
-2. **Ciclo de Vida de Clientes e Inactividad**:
-   - **Plazo para clientes nuevos sin contrato**: Meses transcurridos desde el alta tras los cuales un cliente potencial pasa a *Inactivo* (por defecto: `3` meses).
-   - **Plazo de gracia tras vencimiento**: Días de cortesía posteriores al vencimiento de todos los suministros para pasar a *Inactivo* (por defecto: `30` días).
+### Seguridad y Cifrado
 
----
+Cambia la contraseña maestra indicando la contraseña actual. El backend deriva nuevas claves con Argon2id y vuelve a cifrar la clave de datos (MDK) en `vault.json`. También genera una nueva clave de recuperación `RC-XXXX-XXXX-XXXX-XXXX`, invalidando la anterior, y permite guardar su resguardo PDF. Guarda el nuevo resguardo para futuros accesos.
 
-### Pestaña 6: 🧹 Mantenimiento y Purga de Datos
-Opciones de borrado controlado protegidas con cuadros de diálogo de doble confirmación:
-- Vaciar comparativas del historial.
-- Vaciar cartera de clientes y contratos.
-- Vaciar catálogo de tarifas.
-- **Reinicio Total a Estado de Fábrica**: Limpia todos los datos conservando la clave de la bóveda.
+### Actualizaciones
 
----
+**Buscar Actualizaciones** consulta el servicio configurado en GitHub mediante el plugin de actualización. Cuando hay una versión y el runtime ofrece esta función, se muestra la opción de descargarla e instalarla. Los cambios de `main` pueden ser posteriores al último instalador: consulta [Cambios recientes](Cambios-recientes).
 
-### Pestaña 7: 🚀 Actualizaciones del Software
-- Consulta periódica de nuevas versiones a través del servicio oficial de lanzamientos en GitHub.
-- Muestra el registro de cambios (*Changelog*) y permite descargar e instalar actualizaciones automáticamente.
+### Limpieza
 
----
+Hay acciones para vaciar datos del historial, clientes o tarifas, con las confirmaciones que muestra la interfaz. **Restablecer de fábrica** borra la base, la bóveda, la configuración nativa y los logos; después hay que configurar una contraseña maestra nueva. No conserva la clave de acceso anterior.
 
-### Pestaña 8: ⚖️ Marco Legal y LOPD
-- Resumen de responsabilidades del consultor como Encargado / Responsable del Tratamiento.
-- Explicación de los fundamentos jurídicos: **Art. 32 LOPDGDD**, **Art. 17 RGPD** y **Art. 30 del Código de Comercio** (custodia de 6 años).
-- Exención de responsabilidad por cambios de tarifas de terceros.
+### Parámetros
 
----
+| Parámetro | Valor predeterminado |
+| --- | --- |
+| Renovaciones críticas | 30 días |
+| Renovaciones próximas | 60 días |
+| Renovaciones en radar | 90 días |
+| Inactividad de clientes nuevos sin contrato | 3 meses |
+| Margen tras vencimiento | 30 días |
 
-### Pestaña 9: ℹ️ Acerca de Comparetica
-- Versión actual compilada (`v0.3.0`).
-- Runtime nativo de escritorio (Tauri v2 + WebView2 + Rust).
-- Versión de SQLite embebida y motor de serialización en memoria.
-- Licencia de software libre: **GNU AGPLv3**.
+Consulta [Clientes](Menu-Clientes-LOPD) para las reglas de inactividad y [Renovaciones](Menu-Renovaciones) para las alertas.
 
----
+### Información Legal y Acerca de
 
-## 2. ⚙️ Arquitectura Interna y Funcionamiento Técnico (Bajo el Capó)
+La primera pestaña muestra información de retención y responsabilidades. **Acerca de** muestra las versiones y la licencia de la app. La documentación describe las reglas implementadas; no acredita por sí sola el cumplimiento legal de un tratamiento de datos.
 
-El subsistema de configuración se encuentra implementado en:
-- **Controlador de Vista**: `src/js/views/settings.js`
-- **Importador CSV**: `src/js/csv_importer.js`
-- **Tabla SQLite de Ajustes**: Tabla `ajustes` en `src-tauri/src/db.rs` y métodos en `src/js/db.js`
+## 2. Arquitectura interna
 
-### Almacén Centralizado en Tabla SQLite `ajustes`
+| Elemento | Implementación |
+| --- | --- |
+| Controlador de ajustes | `src/js/views/settings.js` |
+| Importador | `src/js/csv_importer.js` |
+| Arrastre compartido | `src/js/utils/file_drop.js` |
+| Lectura nativa de archivos arrastrados | `src-tauri/src/dropped_files.rs` |
+| Persistencia de ajustes | `src/js/db.js` y tabla `ajustes` de `src-tauri/src/db.rs` |
+| Archivos de logo y configuración | Comandos en `src-tauri/src/lib.rs` |
 
-Para garantizar la filosofía **Zero-Plaintext** y evitar que datos sensibles de la consultora queden expuestos en texto plano en el navegador (`localStorage`):
-- Los ajustes se almacenan dentro de la base de datos SQLite cifrada mediante una tabla genérica clave-valor:
+### Claves reales de la tabla `ajustes`
 
-```sql
-CREATE TABLE IF NOT EXISTS ajustes (
-    clave TEXT PRIMARY KEY,
-    valor TEXT NOT NULL,
-    actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
+| Clave | Contenido |
+| --- | --- |
+| `company_config` | JSON con campos `consultora_*` |
+| `company_logo` | URI de datos de la imagen (`data:image/...;base64,...`) |
+| `renewal_thresholds` | JSON con `critical`, `warning` y `radar` |
+| `client_inactivity_params` | JSON con `mesesNuevo` y `diasVencimiento` |
 
-#### Claves Principales Gestionadas:
-- `empresa_config`: Objeto JSON con los datos fiscales de la consultora.
-- `empresa_logo`: Cadena Base64 con la imagen del logotipo corporativo.
-- `renovacion_umbral_critico`, `renovacion_umbral_warning`, `renovacion_umbral_radar`.
-- `cliente_inactivo_meses_nuevo`, `cliente_inactivo_dias_vencimiento`.
+La tabla está dentro de la base cifrada. **También hay copias de compatibilidad en `localStorage`, datos de consultora en `config.json` y un archivo de logo nativo en la carpeta de la app**. No todos los ajustes ni todas las copias del logo están cifrados.
 
----
+### Guardado del logo
 
-### Proceso de Importación CSV de Clientes (`csv_importer.js`)
+En **Configuración → Consultora**, el guardado nativo se completa antes de actualizar la URI en SQLite y `localStorage`. El backend valida la extensión y Base64, escribe en un temporal adyacente, sincroniza y sustituye el archivo antes de retirar otros formatos anteriores. Un fallo de validación o sustitución conserva el archivo anterior. La vista previa crea un elemento `img` y asigna su `src`, sin interpolar la URI como HTML.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Usuario
-    participant Importer as csv_importer.js
-    participant DB as src/js/db.js
-    participant SQLite as SQLite Cifrado
+### Lectura y procesamiento de CSV
 
-    Usuario->>Importer: Arrastra o selecciona archivo .csv / .txt
-    Importer->>Importer: Detectar delimitador (, ; \t) y codificación (UTF-8 / Latin-1)
-    Importer->>DB: getClientesSchemaColumns() (Introspección dinámica de columnas)
-    DB-->>Importer: Columnas reales de la tabla clientes
-    Importer->>Importer: Auto-mapeo semántico por similitud léxica
-    Importer->>Usuario: Mostrar Paso 2 (Mapeo de Columnas y Preview 5 filas)
-    Usuario->>Importer: Ajusta asignaciones y pulsa "Importar Clientes"
-    Importer->>DB: importClientesBatch(rows, mappings)
-    DB->>SQLite: Transacción masiva BEGIN TRANSACTION ... COMMIT
-    DB-->>Importer: Resultado (importados con éxito, omitidos, errores)
-    Importer->>Usuario: Mostrar Paso 3 (Resumen final con badge de éxito)
-```
+`read_text_file` devuelve bytes y solo puede leer archivos CSV/TXT realmente arrastrados a la ventana que solicita la lectura. La ruta se comprueba contra el registro de la última entrega nativa y su ruta canónica. `read_dropped_logo_file` aplica el mismo registro a los formatos de imagen, con una lista de extensiones separada.
 
-#### Tolerancia a Errores de Codificación:
-El importador incluye un algoritmo de inspección de bytes para detectar secuencias de caracteres rotas (*mojibake* como `Ã±`, `Ã³`). Si detecta incompatibilidad con UTF-8, decodifica transparentemente mediante `TextDecoder('iso-8859-1')` para asegurar que nombres y direcciones en español se importen correctamente.
+El importador consulta `getClientesSchemaColumns`, procesa el CSV y construye el mapeo. `importClientesBatch(rows, updateExisting)` envía los lotes al backend Rust, que utiliza transacciones. La creación posterior de renovaciones utiliza su propio comando de lotes.
+
+### Pruebas relacionadas
+
+- `test/csv_encoding.test.js`, `test/csv_mapping.test.js`, `test/csv_parser.test.js`.
+- `test/settings_logo_save.test.js`, `test/settings_logo_drop.test.js`, `test/settings_logo_html.test.js`.
+- Pruebas Rust de permisos de archivos arrastrados y de conservación del logo ante errores.

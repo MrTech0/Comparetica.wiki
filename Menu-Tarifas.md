@@ -9,7 +9,7 @@ El módulo de **Gestión de Tarifas** es el centro de mantenimiento donde el con
 ### ¿Qué valor aporta en la consultoría energética?
 1. **Independencia Multimarca**: Comparetica no está atada a ninguna comercializadora en particular. La agencia puede dar de alta libremente cualquier comercializadora del mercado español (Iberdrola, Endesa, Naturgy, TotalEnergies, Repsol, Octopus Energy, Plenitude, Gesternova, etc.) y cargar sus ofertas vigentes.
 2. **Alta Precisión (Hasta 10 Decimales)**: Las comercializadoras suelen publicar ofertas con 6, 7 o más decimales (ej. `0.114250 €/kWh`). Comparetica soporta y calcula con una precisión de hasta 10 decimales en potencias y energías para evitar cualquier discrepancia o redondeo erróneo.
-3. **Control de Vigencia y Promociones**: Cada tarifa puede configurarse con un rango de fechas de validez mediante un selector de calendario integrado, evitando que se ofrezcan tarifas ya descatalogadas o caducadas.
+3. **Filtrado por Fecha de Registro**: El selector de fechas permite localizar tarifas según cuándo se dieron de alta. No define un periodo de validez comercial ni excluye automáticamente una tarifa por una fecha de caducidad.
 4. **Matriz Avanzada de Comisiones**: Soporta tanto comisiones fijas por contrato como esquemas complejos por **tramos de consumo anual (kWh)** o **tramos de potencia contratada (kW)**.
 
 ---
@@ -162,4 +162,4 @@ En lugar de crear tablas relacionales rígidas para los escalados de comisiones 
 Para facilitar la localización de ofertas en catálogos extensos sin saturar la interfaz:
 - Implementado en `src/js/components/date_range_picker.js` como una clase autónoma en JavaScript moderno adaptada a Material Design 3.
 - Se integra en la barra de filtros superior de las listas (`#filter-light-date-range-container` y `#filter-gas-date-range-container`).
-- Permite al asesor filtrar dinámicamente las tarifas mostradas en la tabla según el rango de fechas en que fueron dadas de alta o actualizadas (`creado_en`).
+- Permite filtrar las tarifas mostradas según su fecha de alta (`creado_en`); no utiliza una fecha de última actualización.

@@ -2,7 +2,7 @@
 
 El motor de cálculo de Comparetica está implementado en `src/js/calculator.js` como una biblioteca matemática pura en JavaScript moderno (ES Modules), completamente desacoplada del DOM y de la base de datos, lo que permite su verificación exhaustiva mediante pruebas unitarias automatizadas (`test/calculator.test.js`).
 
-Modela con fidelidad contable la normativa del sistema eléctrico español regulado por la **CNMC (Comisión Nacional de los Mercados y la Competencia)** y el **Ministerio para la Transición Ecológica (MITECO)**.
+Calcula los conceptos recibidos y proyecta el resultado a 365 días. Los precios, consumos y tipos impositivos del estudio deben corresponder a la factura y oferta que se comparan; el motor no garantiza el ahorro futuro ni actualiza por sí solo los tipos legales.
 
 ---
 
@@ -60,19 +60,19 @@ $$\text{Energía Neta} = \max\Big(0, \text{Total Energía Bruta} - \text{Descuen
 $$\text{Descuento Efectivo} = \text{Total Energía Bruta} - \text{Energía Neta}$$
 
 #### 4. Bono Social
-- **Descuento Porcentual**: Aplica a consumidores vulnerables ($40\%$, $65\%$ o $80\%$ según la categoría ministerial vigente) sobre la suma de potencia y energía:
+- **Descuento Porcentual**: El motor admite `input.bonoSocialPct` sobre la suma de potencia y energía. Si no se recibe, utiliza cero. El comparador actual no muestra un campo para introducir este porcentaje; esta capacidad de cálculo no debe confundirse con una opción disponible en el formulario:
   $$\text{Base Bono} = \text{Total Potencia} + \text{Energía Neta}$$
   $$\text{Descuento Bono} = \text{Base Bono} \times \left(\frac{\text{Porcentaje Bono}}{100}\right)$$
   $$\text{Base IEE} = \text{Base Bono} - \text{Descuento Bono}$$
-- **Financiación del Bono Social**: Cargo fijo obligatorio por suministro para financiar el bono social a nivel nacional (`BONO_SOCIAL_DAILY_RATE = 0.038455 €/día`):
+- **Financiación del Bono Social**: Utiliza `input.bonoSocialFinanciacion` cuando se proporciona y, en caso contrario, la constante del código `BONO_SOCIAL_DAILY_RATE = 0.038455 €/día`. La constante no es una consulta automática del importe regulado vigente:
   $$\text{Coste Financiación Bono} = \text{Cuota Diaria} \times D$$
 
 #### 5. Impuesto sobre la Electricidad (IEE)
 $$\text{Coste IEE} = \text{Base IEE} \times \left(\frac{\text{Tipo IEE}}{100}\right)$$
-*(El tipo ordinario es $5.11269\%$, aunque el sistema permite configurar tipos temporales reducidos como el $2.5\%$ o $3.8\%$ aplicados en periodos de contención de precios).*
+El cálculo utiliza el porcentaje recibido en `input.impuestoElectrico`.
 
 #### 6. Base Imponible y Total
-$$\text{Base Imponible} = \text{Base IEE} + \text{Coste IEE} + \text{Alquiler Contador} + \text{Coste Financiación Bono} + \text{Otros Conceptos}$$
+$$\text{Base Imponible} = \text{Base IEE} + \text{Coste IEE} + \text{Alquiler Contador} + \text{Coste Financiación Bono} + \text{Otros Conceptos} + \text{Reactiva}$$
 $$\text{IVA} = \text{Base Imponible} \times \left(\frac{\text{Tipo IVA}}{100}\right)$$
 $$\text{Total Factura Periodo} = \text{Base Imponible} + \text{IVA}$$
 
@@ -100,9 +100,9 @@ A diferencia de la electricidad (donde la potencia se contrata anualmente en kW)
 2. **Término Variable**:
    $$\text{Término Variable Periodo} = \text{Consumo Gas} (\text{kWh}) \times \text{Precio Variable} \left(\frac{\text{€}}{\text{kWh}}\right)$$
 3. **Impuesto Especial sobre Hidrocarburos**:
-   $$\text{Impuesto Hidrocarburos} = \text{Consumo Gas} (\text{kWh}) \times 0.00234 \left(\frac{\text{€}}{\text{kWh}}\right)$$
+   $$\text{Impuesto Hidrocarburos} = \text{Consumo Gas} (\text{kWh}) \times \text{Tipo Recibido} \left(\frac{\text{€}}{\text{kWh}}\right)$$
 4. **Base Imponible y Total**:
-   $$\text{Base Imponible Gas} = \text{Término Fijo} + \text{Término Variable} + \text{Impuesto Hidrocarburos} + \text{Alquiler}$$
+   $$\text{Base Imponible Gas} = \text{Término Fijo} + \text{Término Variable} + \text{Impuesto Hidrocarburos} + \text{Alquiler} + \text{Otros Conceptos}$$
    $$\text{Total Factura Gas} = \text{Base Imponible Gas} \times \left(1 + \frac{\text{IVA}}{100}\right)$$
 
 ---
@@ -123,4 +123,4 @@ Este factor se aplica individualmente a cada sumando (potencia, energía, impues
 El motor matemático ha sido verificado mediante tests unitarios automatizados contra los siguientes casos de borde:
 - **Consumos Nulos ($0 \text{ kWh}$)**: No genera valores `NaN` ni divisiones por cero; calcula correctamente el término fijo mínimo de mantenimiento.
 - **Periodos de Duración Extrema**: Verificado para periodos de 1 día y periodos anuales de 365 días sin deriva aritmética.
-- **Precisión Numérica**: Utiliza aritmética de punto flotante de 64 bits (IEEE 754) con redondeos finales controlados para garantizar que la suma de partidas coincida exactamente con los totales de factura al céntimo de euro.
+- **Precisión Numérica**: Utiliza `Number` de JavaScript (IEEE 754). `formatPriceDecimals` presenta precios con un mínimo de dos y hasta diez decimales por defecto, quitando ceros finales redundantes. Los cálculos no redondean cada partida al céntimo: la presentación de importes se formatea al mostrarla, por lo que no se garantiza igualdad exacta con cualquier criterio de redondeo de una factura externa.

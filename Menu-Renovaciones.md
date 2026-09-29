@@ -58,9 +58,9 @@ En la barra de navegación lateral, el botón **Renovaciones** incluye un distin
      - ⚡ **Comparar**: Carga directamente los datos del cliente y su CUPS en el Comparador para cotizar nuevas tarifas.
      - ✅ **Marcar como Renovado**: Actualiza el estado a renovado sin salir de la vista.
 2. **Vista Calendario Mensual**:
-   - Cuadrícula interactiva con los 30/31 días del mes seleccionado.
-   - Representación visual de cada contrato en su día exacto de vencimiento mediante chips coloreados según el nivel de urgencia.
-   - Navegación entre meses anteriores y posteriores para anticipar la carga de renovaciones a medio plazo.
+   - Cuadrícula interactiva con todos los días del mes seleccionado, incluidos febrero y los años bisiestos.
+   - Cada día con vencimientos muestra su número de renovaciones y un indicador del nivel de urgencia más alto. Al pulsar el día se abre el detalle de sus contratos.
+   - Cada pulsación de anterior o siguiente cambia exactamente un mes, incluido el cambio de año. La navegación no salta meses aunque el día actual sea el 29, 30 o 31.
 
 3. **Alta Manual y Edición de Renovaciones (`+ Nueva Renovación`)**:
    - **Buscador de Cliente Existente**: Permite vincular el contrato a un cliente de la cartera.
@@ -75,7 +75,7 @@ En la barra de navegación lateral, el botón **Renovaciones** incluye un distin
 
 Para evitar llamadas comerciales inapropiadas y cumplir estrictamente la normativa LOPD/RGPD:
 - La consulta del Radar filtra de forma nativa: `WHERE (c.estado = 'activo' OR c.estado IS NULL)`.
-- Si un cliente ha ejercido su derecho de bloqueo LOPD o se encuentra inactivo, sus contratos **desaparecen automáticamente del radar**, garantizando que ningún asesor llame a un excliente bloqueado.
+- Al recargar el radar, las consultas excluyen los contratos de clientes bloqueados o inactivos de sus vistas y sugerencias operativas.
 
 ---
 
@@ -124,7 +124,7 @@ flowchart TD
     G --> H
     H --> I{¿Modo Vista?}
     I -- Lista --> J[renderRenewalsTable: Pintar badges de color y acciones]
-    I -- Calendario --> K[renderRenewalsCalendar: Distribuir chips en cuadrícula 7x5]
+    I -- Calendario --> K[renderRenewalsCalendar: Cuadrícula de siete columnas]
     
     J --> L[Clic en ⚡ Comparar]
     L --> M[launchRenewalComparison: Precargar datos en calculator_view.js]
@@ -142,3 +142,9 @@ Cuando el consultor pulsa el botón **⚡ Comparar** en una fila del radar:
    - Código CUPS en `#calc-client-cups`.
    - Tipo de energía (LUZ o GAS).
 4. El asesor únicamente debe introducir los consumos del último recibo para obtener la mejor contraoferta disponible en el catálogo.
+
+### Navegación mensual y presentación de datos
+
+Los botones del calendario construyen la fecha del mes destino con día 1 (`new Date(año, mes ± 1, 1)`), evitando el desbordamiento de días al pasar a un mes más corto. `test/renewals_calendar.test.js` recorre meses y cambios de año con el reloj situado en el día 31.
+
+Los nombres, CIF, CUPS, comercializadoras y tarifas se muestran como texto mediante escape de HTML o nodos de texto, tanto en las tablas y el calendario como en las sugerencias. `test/renewals_html.test.js` verifica que los datos almacenados no se interpreten como marcado HTML.

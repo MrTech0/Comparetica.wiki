@@ -44,19 +44,20 @@ Esta vista permite al consultor:
 
 #### 2. Tarjetas de Resumen Ejecutivo (KPIs)
 - **Precio Medio PVPC (Luz)**: 
-  - Cálculo de la media ponderada de las 24 horas del PVPC para el término de energía.
+  - Media aritmética de los valores PVPC disponibles en la respuesta de REE para el término de energía.
   - Expresado en **€/kWh con 5 decimales** (por ejemplo: `0.11842 €/kWh`), que es la precisión estándar utilizada en las facturas de electricidad de baja tensión (2.0TD).
 - **Precio del Mercado Mayorista (MWh)**:
   - Precio medio de casación de la energía en el mercado diario español (*pool* eléctrico OMIE).
   - Expresado en **€/MWh con 2 decimales** (por ejemplo: `68.45 €/MWh`).
+  - Si REE no devuelve valores del indicador mayorista, se muestra **No disponible**. No se estima este precio a partir del PVPC.
 
 #### 3. Rejilla Horaria de 24 Horas
-Cada una de las 24 tarjetas horarias representa un intervalo de 60 minutos (`HH:00 - HH:00`):
+La rejilla genera una tarjeta por cada valor horario recibido de REE, normalmente 24. Cada tarjeta muestra un intervalo de 60 minutos (`HH:00 - HH:00`):
 - **Precio del kWh**: Importe exacto en euros con 5 decimales.
 - **Badge de Categorización Dinámica**:
-  - 🟢 **Valle**: Tramo con el tercio de precios más bajos del día.
+  - 🟢 **Valle**: Precio situado en el tercio inferior del rango entre mínimo y máximo del día.
   - 🟡 **Llano**: Tramo con precios intermedios.
-  - 🔴 **Punta**: Tramo con el tercio de precios más altos del día.
+  - 🔴 **Punta**: Precio situado en el tercio superior de ese rango. No significa que cada grupo contenga exactamente ocho horas ni corresponde al calendario de peajes.
 - **Resalte de Hora Actual**: La tarjeta que coincide con la hora del reloj del equipo se destaca automáticamente con un borde perimetral en color primario y sombra proyectada para ubicar al asesor en el momento presente de un solo vistazo.
 
 ---
@@ -94,7 +95,7 @@ sequenceDiagram
     HomeJS->>HomeJS: Extraer indicadores 1001 (PVPC) y 600 (Spot)
     HomeJS->>HomeJS: Calcular medias y rangos de precios (Valle/Llano/Punta)
     HomeJS->>View: Inyectar #market-avg-kwh y #market-avg-mwh
-    HomeJS->>View: Construir dinámicamente las 24 tarjetas horarias
+    HomeJS->>View: Construir una tarjeta por valor horario recibido
     HomeJS->>View: Ocultar #market-loader y mostrar #market-hourly-grid
 ```
 
@@ -109,12 +110,12 @@ GET https://apidatos.ree.es/es/datos/mercados/precios-mercados-tiempo-real?start
 ```
 
 #### Evasión de Respuestas Cacheadas (Cache Busting)
-Para garantizar que la aplicación siempre reciba los datos recién calculados y no una respuesta estancada en los nodos CDN de REE, se añade el parámetro dinámico `_=${Date.now()}` en cada solicitud.
+Se añade el parámetro dinámico `_=${Date.now()}` para reducir la reutilización de respuestas cacheadas. No sustituye la comprobación de la fecha y el contenido recibidos.
 
 #### Indicadores Consumidos del Payload JSON
 De la colección `json.included`, la función `fetchDayData(date)` localiza:
 1. **Indicador PVPC**: `item.id === '1001' || item.type === 'PVPC'`
-   - Proporciona el array `attributes.values` con las 24 horas del término de energía en **€/MWh**.
+   - Proporciona el array `attributes.values` del término de energía en **€/MWh**.
 2. **Indicador Mercado Spot OMIE**: `item.id === '600' || item.type.includes('spot')`
    - Proporciona el array `attributes.values` con la casación horaria del mercado mayorista en **€/MWh**.
 
@@ -127,15 +128,14 @@ La API de REE suministra los precios por megavatio-hora (€/MWh). Para obtener 
 $$\text{Precio}_{\text{kWh}} = \frac{\text{Precio}_{\text{MWh}}}{1000}$$
 
 #### 2. Media Aritmética del PVPC
-$$\text{Media}_{\text{PVPC}} = \frac{1}{24} \sum_{i=0}^{23} \text{valor}_i \quad (\text{en €/MWh})$$
+$$\text{Media}_{\text{PVPC}} = \frac{1}{N} \sum_{i=1}^{N} \text{valor}_i \quad (\text{en €/MWh, N valores recibidos})$$
 $$\text{Media}_{\text{kWh}} = \frac{\text{Media}_{\text{PVPC}}}{1000} \quad (\text{en €/kWh, con 5 decimales})$$
 
-#### 3. Media del Mercado Mayorista (Spot) y Fallback de Estimación
+#### 3. Media del Mercado Mayorista (Spot)
 Si el array del mercado spot está disponible:
 $$\text{Media}_{\text{Spot}} = \frac{1}{N} \sum_{i=1}^{N} \text{spot}_i \quad (\text{en €/MWh, con 2 decimales})$$
 
-Si por mantenimiento de OMIE el indicador spot estuviera transitoriamente ausente en el payload, Comparetica aplica un factor de estimación empírico del 85% sobre el PVPC medio:
-$$\text{Media}_{\text{Spot estimado}} = \text{Media}_{\text{PVPC}} \times 0.85$$
+Si el indicador spot falta o no contiene valores, se muestra **No disponible**. Un precio mayorista de cero sí es un valor válido y se muestra como tal. Este comportamiento se verifica en `test/home_market.test.js`.
 
 ---
 
@@ -159,7 +159,7 @@ En lugar de aplicar una franja horaria rígida, la función `renderHourlyGrid(va
 ### Resiliencia y Tolerancia a Fallos
 
 1. **Retraso de Publicación en REE (Fallback a 24h)**:
-   - Red Eléctrica publica los precios del día siguiente diariamente alrededor de las **20:15 - 20:30 h**. Si se consulta la aplicación antes de esa hora para una fecha adelantada o si el servicio de cálculo de REE sufre retrasos, la petición para hoy fallará.
+   - Si la consulta de hoy falla o no contiene valores PVPC, la app intenta consultar el día anterior.
    - Comparetica captura la excepción de forma transparente (`try / catch`) y solicita automáticamente los datos del día anterior (`today - 24h`).
    - La interfaz advierte al usuario de forma clara en la cabecera:
      *(Precios de ayer - Los de hoy no se han publicado aún)*.

@@ -21,7 +21,7 @@ El módulo de **Agentes Comerciales** permite administrar a los consultores, ase
 |  Gestión de Agentes Comerciales                                          [+ Nuevo Agente]     |
 |  [🔍 Buscar agente por nombre, teléfono o email...]                                           |
 +-----------------------------------------------------------------------------------------------+
-| Nombre del Agente       | Teléfono     | Email                | Estado       | Acciones       |
+| Nombre del Agente       | Teléfono     | Email                | Clientes Asignados ↕ | Estado | Acciones |
 +-----------------------------------------------------------------------------------------------+
 | Carlos Mendoza Soto     | 611 222 333  | carlos@consultora.es | [🟢 Activo]   | [✏️] [⏸️] [🗑️]   |
 | Laura Gil Valdés        | 644 555 666  | laura@consultora.es  | [🟢 Activo]   | [✏️] [⏸️] [🗑️]   |
@@ -34,6 +34,8 @@ Al pulsar **Nuevo Agente** o al editar uno existente:
 - **Nombre del Agente**: Nombre y apellidos del asesor comercial (Campo obligatorio).
 - **Teléfono**: Número de contacto directo (móvil o extensión).
 - **Email**: Correo corporativo para notificaciones y seguimiento.
+
+La tabla muestra el número de **Clientes Asignados** a cada agente. Pulsar esa cabecera alterna la ordenación ascendente y descendente; el indicador muestra la dirección actual.
 
 #### 2. Acciones y Operativa por Fila
 - **Editar (`✏️`)**: Modifica los datos de contacto del asesor.
@@ -69,7 +71,7 @@ CREATE TABLE IF NOT EXISTS agentes (
     telefono TEXT,
     email TEXT,
     activo INTEGER DEFAULT 1,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 ```
 

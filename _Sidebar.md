@@ -17,12 +17,14 @@
 ---
 
 ### ⚙️ Arquitectura
-* [🛡️ Seguridad Zero-Plaintext](Arquitectura-Seguridad)
+* [🛡️ Seguridad y Bóveda Cifrada](Arquitectura-Seguridad)
 * [🧮 Motor Matemático](Arquitectura-Calculadora)
 * [🔌 Capa IPC y Eventos](Arquitectura-IPC-Eventos)
 
 ---
 
 ### 🔗 Enlaces
+* [📝 Cambios recientes](Cambios-recientes)
+* [🛠️ Desarrollo y pruebas](Desarrollo-y-pruebas)
 * [Repositorio GitHub](https://github.com/MrTech0/Comparetica)
 * [Licencia AGPLv3](https://github.com/MrTech0/Comparetica/blob/main/LICENSE)
